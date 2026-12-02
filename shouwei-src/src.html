@@ -59,7 +59,7 @@ body.side #bar{left:auto;top:46px;bottom:4px;width:146px;flex-wrap:wrap;align-co
 #bAuto.on{background:linear-gradient(180deg,#7cf0b4,#3aa77a);color:#08140e}
 #hud .prog{width:110px;height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}#hud .prog i{display:block;height:100%;background:#ebc77f}
 #hudR .btn{padding:7px 12px;min-height:38px}
-#toast{position:fixed;top:22%;left:50%;transform:translateX(-50%);background:rgba(10,14,29,.9);border:1px solid #ebc77f;border-radius:16px;padding:6px 16px;opacity:0;transition:.3s;pointer-events:none;z-index:40;white-space:nowrap}#toast.on{opacity:1}
+#toast{position:fixed;top:22%;left:50%;transform:translateX(-50%);background:rgba(10,14,29,.9);border:1px solid #ebc77f;border-radius:16px;padding:6px 16px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:40;white-space:nowrap}#toast.on{opacity:1}
 #app{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden}
 </style></head><body>
 <div id="app"><canvas id="cv"></canvas>
@@ -78,7 +78,16 @@ const IMG={};const img=src=>{if(IMG[src])return IMG[src];const i=new Image();i.s
 let ROT=false;function fitApp(){const p=innerHeight>innerWidth*1.1;ROT=p;const a=document.getElementById('app');document.body.classList.toggle('rot',p);if(p){a.style.width=innerHeight+'px';a.style.height=innerWidth+'px';a.style.transform='translateX('+innerWidth+'px) rotate(90deg)'}else{a.style.width='100%';a.style.height='100%';a.style.transform=''}}
 const LP=e=>ROT?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
+function placeToast(e){const S=e.style;S.left=S.top=S.maxWidth=S.whiteSpace=S.fontSize=S.textAlign=S.lineHeight=S.transform='';if(typeof G==='undefined'||!G||$('hud').classList.contains('hide'))return;
+ const R=G.map.length,C=G.map[0].length,mL=OX,mR=OX+T*C,mT=OY,mB=OY+T*R,hud=$('hud'),hB=hud.offsetTop+hud.offsetHeight,b=$('bar'),side=document.body.classList.contains('side');
+ let cT=1e9,cB=-1e9;b.querySelectorAll('.dc').forEach(d=>{cT=Math.min(cT,b.offsetTop+d.offsetTop);cB=Math.max(cB,b.offsetTop+d.offsetTop+d.offsetHeight)});if(cT>cB){cT=b.offsetTop;cB=b.offsetTop}
+ const bL=b.offsetLeft,bR=b.offsetLeft+b.offsetWidth,c=[{l:mL,r:mR,t:hB+2,b:mT-2}];
+ if(side){c.push({l:bL,r:bR,t:hB+2,b:cT-6},{l:bL,r:bR,t:cB+2,b:VH-2},{l:mL,r:mR,t:mB+2,b:VH-2})}else c.push({l:mL,r:mR,t:mB+2,b:cT-10});
+ const fit=(q,fs)=>{const w=q.r-q.l-4;if(w<110||q.b-q.t<24)return false;S.maxWidth=w+'px';S.whiteSpace=w<300?'normal':'nowrap';S.fontSize=fs+'px';S.lineHeight='1.35';S.textAlign='center';S.transform='none';S.left=(q.l+2)+'px';if(e.offsetWidth>w+1||e.offsetHeight>q.b-q.t)return false;S.left=(q.l+2+(w-e.offsetWidth)/2)+'px';S.top=(q.t+(q.b-q.t-e.offsetHeight)/2)+'px';return true};
+ for(const fs of [14,12])for(const q of c)if(fit(q,fs))return;
+ /* no free space: sit over the card rail (or just under the HUD) rather than over the battlefield */
+ const q=side?{l:bL,r:bR,t:hB+2,b:VH-2}:{l:mL,r:mR,t:cT-60,b:cT-4};S.maxWidth=(q.r-q.l-4)+'px';S.whiteSpace='normal';S.fontSize='12px';S.lineHeight='1.35';S.textAlign='center';S.transform='none';S.left=(q.l+2)+'px';S.left=(q.l+2+Math.max(0,q.r-q.l-4-e.offsetWidth)/2)+'px';S.top=Math.max(hB+2,q.b-e.offsetHeight-2)+'px'}
+function toast(t){const e=$('toast');e.textContent=t;placeToast(e);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
 // ---------- 职业（按角色定位）----------
 const CLS={sword:{n:'剑客',ground:1,block:2,range:1.25,itv:1.05,hpk:1.25,atkk:1.05},guard:{n:'守御',ground:1,block:3,range:1.1,itv:1.3,hpk:1.9,atkk:.7},
  caster:{n:'符术',ground:0,block:0,range:2.6,itv:1.6,hpk:.75,atkk:.95,aoe:.75},medic:{n:'灵医',ground:0,block:0,range:2.7,itv:1.4,hpk:.8,atkk:.9,heal:1},snipe:{n:'远射',ground:0,block:0,range:3.6,itv:1.9,hpk:.7,atkk:1.45}};

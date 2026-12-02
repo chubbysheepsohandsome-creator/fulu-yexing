@@ -21,7 +21,7 @@ Pick ONE clear improvement per run (or a few small bug fixes). Read the last ~10
 2. That game's tests pass with no `pageerror`:
    - 影刃: `tests/sbfull.py` (3 phone sizes, all modes; no button overlap), `tests/sbprog.py` (full open-world progression), `tests/sbfix.py`.
    - 灰烬港区: serve the folder with `python3 -m http.server 8765` in the background, then `tests/ah.py` (landscape + portrait), `tests/ah4.py` (draw calls / triangles must not rise > 15%).
-   - 星垣守卫: `tests/t.py` (a full stage must end), `tests/tdtouch.py` + `tests/tdtap.py` (touch drag and tap-to-deploy on 3 phone sizes).
+   - 星垣守卫: `tests/t.py` (a full stage must end), `tests/tdtouch.py` + `tests/tdtap.py` (touch drag and tap-to-deploy on 3 phone sizes), `tests/tdhint.py` (in-battle hints must not cover the map; RESULT 0 failures).
 3. Take screenshots at phone size and look at them yourself with Read; the change must visibly look better or work better.
 Tests use `/usr/bin/google-chrome` (if missing: `pip install playwright --break-system-packages && python3 -m playwright install chromium` and change executable_path).
 
