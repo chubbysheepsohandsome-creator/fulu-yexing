@@ -178,11 +178,13 @@ function renderBar(){if(!G)return;$('bar').querySelectorAll('.dc').forEach(e=>{c
   let o=e.querySelector('.cd');const txt=cd>0?String(Math.ceil(cd)):'';if(txt){if(!o){o=document.createElement('div');o.className='cd';e.appendChild(o)}o.textContent=txt}else if(o)o.remove()})}
 function tileAt(x,y){const c=Math.floor((x-OX)/T),r=Math.floor((y-OY)/T);return G.map[r]&&G.map[r][c]!=null?[c,r]:null}
 function canPlace(id,c,r){const h=HC[id],ch=G.map[r][c];if(G.units.some(u=>u.c===c&&u.r===r))return false;return CLS[h.cls].ground?ch==='.':ch==='#'}
+// 手指会挡住目标格：落点吸附到手指附近（0.8 格内）最近的可部署格
+function snapTile(id,x,y){const t=tileAt(x,y);if(t&&canPlace(id,t[0],t[1]))return t;let best=null,bd=T*.8;const R=G.map.length,C=G.map[0].length;for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!canPlace(id,c,r))continue;const d=Math.hypot(OX+(c+.5)*T-x,OY+(r+.5)*T-y);if(d<bd){bd=d;best=[c,r]}}return best}
 addEventListener('pointermove',e=>{if(G&&G.drag){const q=LP(e);G.drag.x=q[0];G.drag.y=q[1];if(Math.hypot(q[0]-G.drag.sx,q[1]-G.drag.sy)>14)G.drag.moved=true}},{passive:true});
 // iOS 可能中途取消触摸（系统手势/长按菜单）：取消时退化成“点选”，不会卡住
 addEventListener('pointercancel',()=>{if(!G||!G.drag)return;const d=G.drag;G.drag=null;G.pick={id:d.id};toast('已选中角色：点地图上发光的格子部署');renderBar()});
-addEventListener('pointerup',e=>{if(!G||!G.drag)return;const d=G.drag;G.drag=null;const q=LP(e);if(!d.moved&&Math.hypot(q[0]-d.sx,q[1]-d.sy)<=14){G.pick=G.pick&&G.pick.id===d.id?null:{id:d.id};if(G.pick)toast('点地图上发光的格子部署 · 再点一次卡片取消');renderBar();return}G.pick=null;const t=tileAt(q[0],q[1]);if(t&&canPlace(d.id,t[0],t[1]))deploy(d.id,t[0],t[1]);else if(t)toast(CLS[HC[d.id].cls].ground?'剑客/守御要放在地面格':'符术/灵医/远射要放在高台格');renderBar()});
-cv.addEventListener('pointerdown',e=>{if(!G||G.drag||G.over)return;const q=LP(e);const t=tileAt(q[0],q[1]);if(G.pick){const id=G.pick.id;if(t&&canPlace(id,t[0],t[1])){if(G.dp>=HC[id].cost){G.pick=null;deploy(id,t[0],t[1])}else toast('符力不足')}else{toast(CLS[HC[id].cls].ground?'剑客/守御要放在地面格':'符术/灵医/远射要放在高台格')}renderBar();return}const u=t&&G.units.find(u=>u.c===t[0]&&u.r===t[1]);const p=$('upanel');if(!u){p.classList.add('hide');G.selU=null;return}G.selU=u;showUnitPanel(u,q[0],q[1])});
+addEventListener('pointerup',e=>{if(!G||!G.drag)return;const d=G.drag;G.drag=null;const q=LP(e);if(!d.moved&&Math.hypot(q[0]-d.sx,q[1]-d.sy)<=14){G.pick=G.pick&&G.pick.id===d.id?null:{id:d.id};if(G.pick)toast('点地图上发光的格子部署 · 再点一次卡片取消');renderBar();return}G.pick=null;const t=tileAt(q[0],q[1]),s=snapTile(d.id,q[0],q[1]);if(s)deploy(d.id,s[0],s[1]);else if(t)toast(CLS[HC[d.id].cls].ground?'剑客/守御要放在地面格':'符术/灵医/远射要放在高台格');renderBar()});
+cv.addEventListener('pointerdown',e=>{if(!G||G.drag||G.over)return;const q=LP(e);const t=tileAt(q[0],q[1]);if(G.pick){const id=G.pick.id,s=snapTile(id,q[0],q[1]);if(s){if(G.dp>=HC[id].cost){G.pick=null;deploy(id,s[0],s[1])}else toast('符力不足')}else{toast(CLS[HC[id].cls].ground?'剑客/守御要放在地面格':'符术/灵医/远射要放在高台格')}renderBar();return}const u=t&&G.units.find(u=>u.c===t[0]&&u.r===t[1]);const p=$('upanel');if(!u){p.classList.add('hide');G.selU=null;return}G.selU=u;showUnitPanel(u,q[0],q[1])});
 // 已部署的卡片 = 大号技能按钮：蓄满时一点即放，否则打开该角色的面板（技能进度 / 撤退）
 function cardTap(u,card){if(u.sp>=u.spMax){castSkill(u);$('upanel').classList.add('hide');G.selU=null;renderBar();return}const p=$('upanel');if(G.selU===u&&!p.classList.contains('hide')){p.classList.add('hide');G.selU=null;renderBar();return}
  G.selU=u;G.pick=null;const b=$('bar'),cl=b.offsetLeft+card.offsetLeft,ct=b.offsetTop+card.offsetTop;showUnitPanel(u,0,0);const pw=p.offsetWidth,ph=p.offsetHeight;
@@ -269,6 +271,16 @@ let NAMES=[];function drawNames(){NAMES=[];const placed=WARNR.slice(),mw=G.map[0
   const a=Math.min(1,f.l*2.2);cx.save();cx.globalAlpha=a;cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=6;rr(x,y,w,h,h/2);cx.fillStyle='rgba(14,12,28,.88)';cx.fill();cx.shadowBlur=0;cx.lineWidth=2;cx.strokeStyle=f.c;cx.stroke();
   let tx=x+pad;if(ic&&ic.complete){const cy=y+h/2;cx.save();cx.beginPath();cx.arc(tx+isz/2-pad*.4,cy,isz/2,0,7);cx.clip();cx.drawImage(ic,tx-pad*.4,cy-isz/2,isz,isz);cx.restore();tx+=isz+fs*.3-pad*.4}
   cx.fillStyle=f.c;cx.textAlign='left';cx.textBaseline='middle';cx.fillText(f.s,tx,y+h/2+1);cx.restore()}}
+function ghostTok(h,X,Y,r,a){cx.save();cx.globalAlpha=a;cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=8;cx.fillStyle='#1a1730';cx.beginPath();cx.arc(X,Y,r,0,7);cx.fill();cx.shadowBlur=0;if(h.img.complete){cx.save();cx.beginPath();cx.arc(X,Y,r-2,0,7);cx.clip();cx.drawImage(h.img,X-r,Y-r,r*2,r*2);cx.restore()}cx.lineWidth=3;cx.strokeStyle=h.rar===5?'#f2b84b':h.rar===4?'#b18cff':'#6fa6d6';cx.beginPath();cx.arc(X,Y,r,0,7);cx.stroke();cx.restore()}
+// 拖拽中的角色影像抬到手指上方（不被手指挡住），并用小名牌说明落点：可部署 / 需放在地面或高台 / 松手取消
+let DRAGR=null;function drawDragGhost(){const D=G.drag,h=HC[D.id];DRAGR=null;if(!D.moved){cx.save();cx.globalAlpha=.85;if(h.img.complete)cx.drawImage(h.img,D.x-T*.45,D.y-T*.45,T*.9,T*.9);cx.restore();return}
+ const r=Math.max(18,T*.42),gap=Math.max(44,T*1.15),TOP=50;let gx=D.x,gy=D.y-gap;if(gy-r<TOP){gy=clamp(D.y,TOP+r,VH-r-2);gx=D.x-gap;if(gx-r<4)gx=D.x+gap}
+ const s=D.snap,ht=tileAt(D.x,D.y),gr=CLS[h.cls].ground;
+ if(s){cx.save();cx.strokeStyle='rgba(124,240,180,.75)';cx.lineWidth=2;cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(gx,gy);cx.lineTo(OX+(s[0]+.5)*T,OY+(s[1]+.5)*T);cx.stroke();cx.restore()}
+ ghostTok(h,gx,gy,r,.95);
+ const msg=s?'部署 · '+CLS[h.cls].n:ht?(gr?'剑客/守御需放地面':'此职业需放高台'):'松手取消',col=s?'#7cf0b4':ht?'#f87171':'#cbbfa8',fs=Math.round(clamp(T*.26,12,15));
+ cx.save();cx.font=`800 ${fs}px -apple-system,'PingFang SC',sans-serif`;const w=cx.measureText(msg).width+fs*1.2,hh=fs*1.7;let x=clamp(gx-w/2,4,VW-w-4),y=gy-r-hh-4;if(y<TOP)y=gy+r+4;if(y+hh>VH-2)y=VH-hh-2;DRAGR={x,y,w,h:hh,gx,gy,r,msg};
+ rr(x,y,w,hh,hh/2);cx.fillStyle='rgba(10,12,26,.9)';cx.fill();cx.lineWidth=2;cx.strokeStyle=col;cx.stroke();cx.fillStyle=col;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(msg,x+w/2,y+hh/2+1);cx.restore()}
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 let WARNR=[];function drawWarn(t){const slots={},WIN=5;WARNR=[];for(const w of G.q){if(w.left!==w.n)continue;const lead=w.t-G.t;if(lead>WIN||lead<-.05)continue;const sp=G.spawns[w.sp%G.spawns.length],key=sp[0]+','+sp[1],k=slots[key]=(slots[key]||0),T0=ET[w.type];slots[key]++;
  const fs=Math.round(clamp(T*.26,11,15)),ic=Math.round(fs*1.9),pad=5,tr=w.first?TRAIT(T0):'';cx.font=`800 ${fs}px sans-serif`;const s1=T0.n+' ×'+w.n,w1=cx.measureText(s1).width;cx.font=`700 ${Math.round(fs*.82)}px sans-serif`;const w2=tr?cx.measureText((T0.boss?'':'新：')+tr).width:0;
@@ -295,7 +307,10 @@ function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.ma
  // 高台（立体：侧面 + 投影）
  for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(G.map[r][c]!=='#')continue;const x=OX+c*T,y=OY+r*T,h=T*.14;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(x+T*.08,y+T*.1,T,T);cx.fillStyle='#3d3557';cx.fillRect(x,y+T-h,T,h);cx.drawImage(tileTex('hi'),x,y-h,T,T);cx.fillStyle='rgba(255,240,200,.18)';cx.fillRect(x,y-h,T,2);cx.fillRect(x,y-h,2,T)}
  // 放置提示
- if(G.drag||G.pick){const PD=G.drag||G.pick;for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(canPlace(PD.id,c,r)){cx.fillStyle=`rgba(124,240,180,${.16+.08*Math.sin(t*5)})`;cx.fillRect(OX+c*T+3,OY+r*T+3,T-6,T-6)}const ht=G.drag&&G.drag.moved&&tileAt(G.drag.x,G.drag.y);if(ht&&canPlace(PD.id,ht[0],ht[1])){const rg=CLS[HC[PD.id].cls].range;cx.fillStyle='rgba(124,240,180,.12)';cx.strokeStyle='rgba(124,240,180,.8)';cx.lineWidth=2;cx.beginPath();cx.arc(OX+(ht[0]+.5)*T,OY+(ht[1]+.5)*T,rg*T,0,7);cx.fill();cx.stroke()}}
+ if(G.drag||G.pick){const PD=G.drag||G.pick;for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(canPlace(PD.id,c,r)){cx.fillStyle=`rgba(124,240,180,${.16+.08*Math.sin(t*5)})`;cx.fillRect(OX+c*T+3,OY+r*T+3,T-6,T-6)}if(G.drag&&G.drag.moved){const D=G.drag,s=snapTile(D.id,D.x,D.y),ht=tileAt(D.x,D.y);D.snap=s;
+  if(s){const X=OX+(s[0]+.5)*T,Y=OY+(s[1]+.5)*T,lift=G.map[s[1]][s[0]]==='#'?T*.14:0,rg=CLS[HC[D.id].cls].range;cx.fillStyle='rgba(124,240,180,.12)';cx.strokeStyle='rgba(124,240,180,.8)';cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,rg*T,0,7);cx.fill();cx.stroke();
+   cx.strokeStyle='#7cf0b4';cx.lineWidth=3;cx.strokeRect(OX+s[0]*T+2,OY+s[1]*T+2-lift,T-4,T-4);ghostTok(HC[D.id],X,Y-lift,T*.42,.8)}
+  else if(ht){const x=OX+ht[0]*T,y=OY+ht[1]*T;cx.fillStyle='rgba(248,113,113,.22)';cx.fillRect(x+2,y+2,T-4,T-4);cx.strokeStyle='rgba(248,113,113,.9)';cx.lineWidth=2;cx.strokeRect(x+2,y+2,T-4,T-4);cx.beginPath();cx.moveTo(x+T*.3,y+T*.3);cx.lineTo(x+T*.7,y+T*.7);cx.moveTo(x+T*.7,y+T*.3);cx.lineTo(x+T*.3,y+T*.7);cx.lineWidth=3;cx.stroke()}}}
  if(G.selU){const u=G.selU;cx.strokeStyle='rgba(235,199,127,.5)';cx.setLineDash([5,5]);cx.beginPath();cx.arc(OX+u.x*T,OY+u.y*T,u.cls.range*T,0,7);cx.stroke();cx.setLineDash([])}
  // 单位
  for(const u of G.units){const X=OX+u.x*T,Y=OY+u.y*T-(G.map[u.r][u.c]==='#'?T*.14:0),rr=T*.42*(u.born>0?1+u.born:1)*(u.cast>0?1+Math.sin(u.cast/.45*Math.PI)*.16:1);cx.save();cx.fillStyle='rgba(0,0,0,.4)';cx.beginPath();cx.ellipse(X,Y+rr*.85,rr*.9,rr*.3,0,0,7);cx.fill();
@@ -316,10 +331,10 @@ function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.ma
   else if(f.t==='pop'){cx.fillStyle=f.c;cx.beginPath();cx.arc(X,Y,T*.3*(1-f.l),0,7);cx.fill()}
   else if(f.t==='slash'){cx.strokeStyle=f.c;cx.lineWidth=4;cx.beginPath();cx.arc(X,Y,T*.35,-1,1);cx.stroke()}cx.restore()}
  drawNames();
- if(G.drag){const h=HC[G.drag.id];cx.globalAlpha=.85;if(h.img.complete)cx.drawImage(h.img,G.drag.x-T*.45,G.drag.y-T*.45,T*.9,T*.9);cx.globalAlpha=1}
+ if(G.drag)drawDragGhost();
  $('hLife').textContent='❤ '+Math.max(0,G.life);$('hWave').textContent='妖 '+G.killed+'/'+G.total;$('hProg').style.width=(100*(G.killed+G.leak)/G.total)+'%';$('hDP').textContent='符力 '+Math.floor(G.dp)}
 let last=performance.now(),barT=0;function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();barT-=dt;if(G&&barT<=0){barT=.3;renderBar();if(G.selU&&!$('upanel').classList.contains('hide')){const b=$('uSk');if(b){const u=G.selU;b.disabled=u.sp<u.spMax;b.textContent=u.sp<u.spMax?'技能蓄力 '+Math.floor(u.sp/u.spMax*100)+'%':'释放技能'}}}requestAnimationFrame(loop)}
 resize();home();requestAnimationFrame(loop);
-window.__TD={get G(){return G},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace};
+window.__TD={get G(){return G},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
