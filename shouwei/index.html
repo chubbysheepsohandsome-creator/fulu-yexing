@@ -306,6 +306,19 @@ function drawDanger(t,layer){if(layer===0){DANGR={n:0,badges:[],ex:{}};for(const
  G.exits.forEach(([c,r],i)=>{const n=DANGR.ex[i];if(!n)return;const txt='⚠ '+n,fs=Math.max(11,T*.27);cx.save();cx.font=`900 ${fs}px sans-serif`;const w=cx.measureText(txt).width+fs*.9,h=fs*1.45;let x=OX+(c+.5)*T-w/2,y=OY+r*T-h-3;if(y<OY+2)y=OY+(r+1)*T+3;x=clamp(x,OX+2,OX+mw-w-2);y=clamp(y,OY+2,OY+mh-h-2);
   cx.fillStyle='rgba(70,10,20,.92)';cx.strokeStyle='#ff6b78';cx.lineWidth=2;rr(x,y,w,h,h/2);cx.fill();cx.stroke();cx.fillStyle='#ffe0e0';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x+w/2,y+h/2+1);cx.restore();DANGR.badges.push({x,y,w,h,n})})}
 function drawLeakGlow(){const a=(performance.now()-G.leakAt)/1000;if(a<0||a>.9)return;const k=1-a/.9;let bx=G.leakX,by=G.leakY;const ex=G.exits.slice().sort((p,q)=>Math.hypot(p[0]+.5-bx,p[1]+.5-by)-Math.hypot(q[0]+.5-bx,q[1]+.5-by))[0];if(ex){bx=ex[0]+.5;by=ex[1]+.5}cx.save();cx.beginPath();cx.rect(OX-8,OY-8,G.map[0].length*T+16,G.map.length*T+16);cx.clip();const X=OX+bx*T,Y=OY+by*T,Rr=T*(2.2+a*1.2),g=cx.createRadialGradient(X,Y,0,X,Y,Rr);g.addColorStop(0,`rgba(255,60,70,${.42*k})`);g.addColorStop(.6,`rgba(255,60,70,${.18*k})`);g.addColorStop(1,'rgba(255,60,70,0)');cx.fillStyle=g;cx.fillRect(X-Rr,Y-Rr,Rr*2,Rr*2);cx.strokeStyle=`rgba(255,110,120,${.8*k})`;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,T*(.5+a*1.6),0,7);cx.stroke();cx.restore()}
+// 妖潮路线：每批敌人出现前 5 秒（与预警徽章同步）沿它将要走的路线画出流动光带（入口 → 出口 + 箭头），出怪后 2 秒淡出；一眼看出该守哪条路
+function routeOf(sp){const key=sp[0]+','+sp[1];G.routes=G.routes||{};if(G.routes[key])return G.routes[key];const pts=[[sp[0],sp[1]]];let c=sp[0],r=sp[1];for(let i=0;i<400;i++){if(G.exits.some(([a,b])=>a===c&&b===r))break;const n=nextTile(c,r);if(!n)break;c=n[0];r=n[1];pts.push([c,r])}return G.routes[key]=pts}
+let ROUTER=[];function drawRoutes(t){ROUTER=[];const act={},WIN=5,TAIL=2;for(const w of G.q){const lead=w.t-G.t;if(lead>WIN||lead<-TAIL)continue;const sp=G.spawns[w.sp%G.spawns.length],key=sp[0]+','+sp[1],T0=ET[w.type];
+  const a=lead>WIN-.3?(WIN-lead)/.3:lead<0?(TAIL+lead)/TAIL:1;const A=act[key]=act[key]||{sp,a:0,boss:false};A.a=Math.max(A.a,clamp(a,0,1));A.boss=A.boss||!!T0.boss}
+ const fade=(G.drag||G.pick)?.35:1;
+ for(const k in act){const A=act[k],pts=routeOf(A.sp);if(pts.length<2||A.a<=0)continue;const P=pts.map(([c,r])=>[OX+(c+.5)*T,OY+(r+.5)*T]),col=A.boss?'255,106,106':'235,199,127',a=A.a*fade;
+  cx.save();cx.lineJoin='round';cx.lineCap='round';cx.beginPath();P.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));
+  cx.strokeStyle=`rgba(${col},${.15*a})`;cx.lineWidth=T*.34;cx.stroke();
+  cx.setLineDash([T*.16,T*.26]);cx.lineDashOffset=-t*T*1.4;cx.strokeStyle=`rgba(${col},${.75*a})`;cx.lineWidth=Math.max(3,T*.09);cx.stroke();cx.setLineDash([]);
+  const[x1,y1]=P[P.length-1],[x0,y0]=P[P.length-2],an=Math.atan2(y1-y0,x1-x0),s=Math.max(10,T*.3);cx.translate(x1-Math.cos(an)*T*.3,y1-Math.sin(an)*T*.3);cx.rotate(an);cx.fillStyle=`rgba(${col},${.9*a})`;cx.strokeStyle='rgba(0,0,0,.5)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(s*.6,0);cx.lineTo(-s*.4,-s*.5);cx.lineTo(-s*.4,s*.5);cx.closePath();cx.fill();cx.stroke();cx.restore();
+  ROUTER.push({spawn:A.sp,pts,a,boss:A.boss})}}
+// 切到后台（来电、切换应用）时自动暂停，回来时显示暂停菜单，不会在看不见时漏怪
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&!G.paused&&!$('hud').classList.contains('hide')){G.paused=true;G.drag=null;G.pick=null;$('pm').classList.remove('hide');renderBar()}});
 function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.map[0].length,t=performance.now()/1000;
  const bgc=backdrop();if(bgc)cx.drawImage(bgc,0,0);else{cx.fillStyle='#0a0e1d';cx.fillRect(0,0,VW,VH)}cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(OX-8,OY-8,C*T+16,R*T+16);
  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=G.map[r][c],x=OX+c*T,y=OY+r*T;
@@ -320,6 +333,7 @@ function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.ma
   if(ch==='S'){cx.fillStyle=`rgba(90,190,255,${.18+.1*Math.sin(t*3)})`;cx.fillRect(x,y,T,T);cx.fillStyle='#d9c08a';cx.fillRect(x+T*.12,y+T*.18,T*.12,T*.74);cx.fillRect(x+T*.76,y+T*.18,T*.12,T*.74);cx.fillStyle='#a8453a';cx.fillRect(x+T*.04,y+T*.1,T*.92,T*.12);cx.fillRect(x+T*.12,y+T*.3,T*.76,T*.07);cx.fillStyle='#e8f6ff';cx.font=`900 ${T*.26}px serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('门',x+T/2,y+T*.62)}}
  // 高台（立体：侧面 + 投影）
  for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(G.map[r][c]!=='#')continue;const x=OX+c*T,y=OY+r*T,h=T*.14;cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(x+T*.08,y+T*.1,T,T);cx.fillStyle='#3d3557';cx.fillRect(x,y+T-h,T,h);cx.drawImage(tileTex('hi'),x,y-h,T,T);cx.fillStyle='rgba(255,240,200,.18)';cx.fillRect(x,y-h,T,2);cx.fillRect(x,y-h,2,T)}
+ drawRoutes(t);
  // 放置提示
  if(G.drag||G.pick){const PD=G.drag||G.pick;for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(canPlace(PD.id,c,r)){cx.fillStyle=`rgba(124,240,180,${.16+.08*Math.sin(t*5)})`;cx.fillRect(OX+c*T+3,OY+r*T+3,T-6,T-6)}if(G.drag&&G.drag.moved){const D=G.drag,s=snapTile(D.id,D.x,D.y),ht=tileAt(D.x,D.y);D.snap=s;
   if(s){const X=OX+(s[0]+.5)*T,Y=OY+(s[1]+.5)*T,lift=G.map[s[1]][s[0]]==='#'?T*.14:0,rg=CLS[HC[D.id].cls].range;cx.fillStyle='rgba(124,240,180,.12)';cx.strokeStyle='rgba(124,240,180,.8)';cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,rg*T,0,7);cx.fill();cx.stroke();
@@ -349,6 +363,6 @@ function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.ma
  $('hLife').textContent='❤ '+Math.max(0,G.life);$('hLife').classList.toggle('low',G.life<=Math.max(2,Math.ceil(G.st.life*.3)));$('hWave').textContent='妖 '+G.killed+'/'+G.total;$('hProg').style.width=(100*(G.killed+G.leak)/G.total)+'%';$('hDP').textContent='符力 '+Math.floor(G.dp)}
 let last=performance.now(),barT=0;function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();barT-=dt;if(G&&barT<=0){barT=.3;renderBar();if(G.selU&&!$('upanel').classList.contains('hide')){const b=$('uSk');if(b){const u=G.selU;b.disabled=u.sp<u.spMax;b.textContent=u.sp<u.spMax?'技能蓄力 '+Math.floor(u.sp/u.spMax*100)+'%':'释放技能'}}}requestAnimationFrame(loop)}
 resize();home();requestAnimationFrame(loop);
-window.__TD={get G(){return G},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace};
+window.__TD={get G(){return G},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},get routes(){return ROUTER},routeOf,SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
