@@ -43,6 +43,7 @@ h1{margin:0;font-size:24px;letter-spacing:4px;color:#ebc77f;text-shadow:0 0 18px
 /* 战斗 HUD */
 #hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(6px,var(--st)) max(12px,var(--sr)) 0 max(12px,var(--sl));pointer-events:none}
 #hud .pill{background:rgba(10,14,29,.75);border:1px solid rgba(235,199,127,.35);border-radius:14px;padding:3px 10px;font-weight:800;font-size:14px;pointer-events:auto}
+#hLife{display:inline-block;transform-origin:50% 50%}#hLife.low{color:#ffc2c2;border-color:rgba(248,113,113,.75);background:rgba(60,12,22,.82)}#hLife.hit{animation:lifeHit .65s ease-out}@keyframes lifeHit{0%{transform:scale(1.28);background:rgba(190,40,58,.9);border-color:#f87171;color:#fff}100%{transform:scale(1)}}
 #hudR{display:flex;gap:6px}#hudR button{pointer-events:auto}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center;padding:0 max(10px,var(--sr)) max(6px,var(--sb)) max(10px,var(--sl))}
 body.side #bar{left:auto;top:46px;bottom:4px;width:146px;flex-wrap:wrap;align-content:center;padding:0 max(6px,var(--sr)) 0 0;gap:4px}
@@ -161,7 +162,7 @@ const cv=$('cv'),cx=cv.getContext('2d');let G=null,VW=0,VH=0,T=48,OX=0,OY=0;
 function resize(){fitApp();const d=Math.min(2.5,devicePixelRatio||1);VW=ROT?innerHeight:innerWidth;VH=ROT?innerWidth:innerHeight;cv.width=VW*d;cv.height=VH*d;cx.setTransform(d,0,0,d,0,0);BG=null;for(const k in TILE)delete TILE[k];if(G)layout()}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));
 function layout(){const R=G.map.length,C=G.map[0].length;const side=VH<520&&VW>VH*1.3;document.body.classList.toggle('side',side);const SW=side?Math.ceil(Math.min(SV.squad.length,2)*70+16):0,BOT=side?10:96;T=Math.floor(Math.min((VW-24-SW)/C,(VH-48-BOT)/R));OX=Math.round((VW-SW-T*C)/2);OY=Math.round(48+Math.max(0,(VH-48-BOT-T*R)/2))}
-function startStage(id){const st=STAGES[id];ac();G={st,map:st.map,units:[],en:[],fx:[],shots:[],dp:18,life:st.life,leak:0,t:0,q:st.waves.map(w=>({...w,left:w.n,next:w.t})),total:st.waves.reduce((a,w)=>a+w.n,0),killed:0,speed:1,paused:false,over:false,cd:{},drag:null};
+function startStage(id){const st=STAGES[id];ac();G={st,map:st.map,units:[],en:[],fx:[],shots:[],dp:18,life:st.life,leak:0,leakAt:-1e9,t:0,q:st.waves.map(w=>({...w,left:w.n,next:w.t})),total:st.waves.reduce((a,w)=>a+w.n,0),killed:0,speed:1,paused:false,over:false,cd:{},drag:null};
  const R=st.map.length,C=st.map[0].length;G.spawns=[];G.exits=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=st.map[r][c];if(ch==='E')G.spawns.push([c,r]);if(ch==='S')G.exits.push([c,r])}
  G.q.forEach(w=>w.first=!G.q.some(o=>o.type===w.type&&(o.t<w.t||(o.t===w.t&&o!==w&&G.q.indexOf(o)<G.q.indexOf(w)))));G.flow=G.exits.map(()=>null);computeFlow();G.spawns=G.spawns.filter(([c,r])=>G.dist[r][c]<1e8);if(!G.spawns.length)G.spawns=[[0,1]];G.speed=SV.spd||1;$('bSpd').textContent=G.speed+'×';$('bAuto').classList.toggle('on',!!SV.auto);G.paused=false;$('pm').classList.add('hide');$('upanel').classList.add('hide');layout();buildBar();$('home').classList.add('hide');$('hud').classList.remove('hide');$('bar').classList.remove('hide');renderBar()}
 const walk=(c,r)=>{const ch=G.map[r]&&G.map[r][c];return ch==='.'||ch==='E'||ch==='S'};
@@ -238,7 +239,7 @@ function update(dt){if(!G||G.over||G.paused)return;dt*=G.speed;G.t+=dt;G.dp=Math
  G.shots=G.shots.filter(s=>!s.dead);
  for(const f of G.fx)f.l-=dt;G.fx=G.fx.filter(f=>f.l>0);
  if(G.life<=0)end(false);else if(G.q.every(w=>w.left<=0)&&!G.en.length)end(true)}
-function leak(e){e.dead=true;G.life-=e.T.boss?3:1;G.leak++;sfx('bad',.7)||tone(150,.3,'sawtooth',.1,60);G.fx.push({t:'name',x:e.x,y:e.y,s:'-'+(e.T.boss?3:1)+'❤',c:'#f87171',l:1})}
+function leak(e){e.dead=true;G.life-=e.T.boss?3:1;G.leak++;G.leakAt=performance.now();G.leakX=e.x;G.leakY=e.y;const hl=$('hLife');if(hl){hl.textContent='❤ '+Math.max(0,G.life);hl.classList.toggle('low',G.life<=Math.max(2,Math.ceil(G.st.life*.3)));hl.classList.remove('hit');void hl.offsetWidth;hl.classList.add('hit')}sfx('bad',.7)||tone(150,.3,'sawtooth',.1,60);G.fx.push({t:'name',x:e.x,y:e.y,s:'-'+(e.T.boss?3:1)+'❤',c:'#f87171',l:1})}
 function end(win){G.over=true;$('pm').classList.add('hide');$('upanel').classList.add('hide');const st=G.st;let stars=0,gain=0;if(win){stars=G.leak===0?3:G.leak<=2?2:1;const prev=SV.stars[st.id]||0;gain=Math.round(st.reward*(prev?.35:1)+(stars>prev?(stars-prev)*120:0));SV.stars[st.id]=Math.max(prev,stars);SV.sand+=gain;save()}
  const r=$('res');r.classList.remove('hide');r.innerHTML=`<h2 style="color:${win?'#ffd77a':'#f87171'}">${win?'守住了':'防线失守'}</h2>${win?`<div style="font-size:30px;color:#ffd77a">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>获得星砂 ✦${gain}</p>`:`<p>漏过 ${G.leak} 只妖物</p>`}<div style="display:flex;gap:8px"><button class="btn" id="rA">${win&&STAGES[st.id+1]?'下一关':'再来一次'}</button><button class="btn g" id="rB">返回</button></div>`;
  sfx(win?'gold':'bad',.8,1,0);$('rA').onclick=()=>{r.classList.add('hide');startStage(win&&STAGES[st.id+1]?st.id+1:st.id)};$('rB').onclick=()=>{r.classList.add('hide');home()}}
@@ -262,7 +263,7 @@ function tileTex(kind,var_){const key=kind+(var_||0);if(TILE[key]&&TILE[key].s==
 // 妖潮预警：每批敌人出现前 5 秒，在对应入口旁显示"妖物头像 + 名字 ×数量"和倒计时圈；首次出现的妖物标出特性（飞行/远程/自爆…）
 const TRAIT=T0=>T0.boss?'首领':T0.fly?'飞行·无法阻挡':T0.shoot?'远程攻击':T0.boom?'靠近自爆':T0.heal?'治疗同伴':T0.def>=80?'重甲':T0.sp>=1.2?'速度快':'';
 // 技能名/首领/漏怪提示：带底色的名牌，互不重叠，不出地图、不进 HUD
-let NAMES=[];function drawNames(){NAMES=[];const placed=WARNR.slice(),mw=G.map[0].length*T,mh=G.map.length*T,L=Math.max(4,OX),R=Math.min(VW-4,OX+mw),TOP=Math.max(50,OY),BOT=OY+mh;
+let NAMES=[];function drawNames(){NAMES=[];const placed=WARNR.concat(DANGR.badges||[]),mw=G.map[0].length*T,mh=G.map.length*T,L=Math.max(4,OX),R=Math.min(VW-4,OX+mw),TOP=Math.max(50,OY),BOT=OY+mh;
  for(const f of G.fx){if(f.t!=='name')continue;const fs=Math.max(12,T*(f.sm?.24:.3)),ic=f.id&&ICON[f.id]?img(ICON[f.id]):null,pad=fs*.45,isz=ic?fs*1.25:0;cx.font=`900 ${fs}px serif`;
   const w=cx.measureText(f.s).width+pad*2+(ic?isz+fs*.3:0),h=fs*1.6,ux=OX+f.x*T,uy=OY+f.y*T-(1.6-f.l)*6;
   let x=clamp(ux-w/2,L,Math.max(L,R-w)),y=uy-h,tries=[0];for(let k=1;k<8;k++)tries.push(-k*(h+3),k*(h+3));
@@ -292,6 +293,19 @@ let WARNR=[];function drawWarn(t){const slots={},WIN=5;WARNR=[];for(const w of G
  cx.strokeStyle='rgba(255,255,255,.18)';cx.lineWidth=3;cx.beginPath();cx.arc(icx,icy,ic/2+1,0,7);cx.stroke();cx.strokeStyle=col;cx.beginPath();cx.arc(icx,icy,ic/2+1,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(lead/WIN,0,1));cx.stroke();
  cx.textAlign='left';cx.textBaseline='middle';const tx=px+ic+pad*2;cx.font=`800 ${fs}px sans-serif`;cx.fillStyle='#f3ead8';cx.fillText(s1,tx,tr?py+pad+fs*.55:icy);
  if(tr){cx.font=`700 ${Math.round(fs*.82)}px sans-serif`;cx.fillStyle=boss?'#ffb0b0':'#ffd77a';cx.fillText((boss?'':'新：')+tr,tx,py+ph-pad-fs*.45)}cx.restore()}}
+// ---------- 漏怪预警：靠近出口且未被阻挡的妖物 ----------
+const DANGER_D=3;let DANGR={n:0,badges:[]};
+function enemyExitDist(e){if(e.ghost){const ex=G.exits[0];return Math.hypot(ex[0]+.5-e.x,ex[1]+.5-e.y)}const row=G.dist[Math.floor(e.y)];const d=row&&row[Math.floor(e.x)];return d==null||d>=1e8?99:d}
+function drawDanger(t,layer){if(layer===0){DANGR={n:0,badges:[],ex:{}};for(const e of G.en){if(e.dead||(e.blk&&!e.blk.dead))continue;const d=enemyExitDist(e);if(d>DANGER_D)continue;e._dg=1-d/(DANGER_D+1);DANGR.n++;let bi=0,bd=1e9;G.exits.forEach(([c,r],i)=>{const q=Math.hypot(c+.5-e.x,r+.5-e.y);if(q<bd){bd=q;bi=i}});DANGR.ex[bi]=(DANGR.ex[bi]||0)+1}
+  const pul=.5+.5*Math.sin(t*4);
+  cx.save();cx.beginPath();cx.rect(OX-8,OY-8,G.map[0].length*T+16,G.map.length*T+16);cx.clip();G.exits.forEach(([c,r],i)=>{const n=DANGR.ex[i];if(!n)return;const X=OX+(c+.5)*T,Y=OY+(r+.5)*T,g=cx.createRadialGradient(X,Y,T*.2,X,Y,T*1.5);g.addColorStop(0,`rgba(248,80,90,${.32+.14*pul})`);g.addColorStop(1,'rgba(248,80,90,0)');cx.fillStyle=g;cx.fillRect(X-T*1.5,Y-T*1.5,T*3,T*3);cx.strokeStyle=`rgba(255,120,120,${.55+.3*pul})`;cx.lineWidth=Math.max(2,T*.06);cx.strokeRect(OX+c*T+2,OY+r*T+2,T-4,T-4)});cx.restore();
+  for(const e of G.en){if(!e._dg||e.dead||(e.blk&&!e.blk.dead)){e._dg=0;continue}const X=OX+e.x*T,Y=OY+e.y*T,R=e.T.r*T;cx.save();cx.strokeStyle=`rgba(255,90,100,${.45+.4*e._dg})`;cx.fillStyle=`rgba(255,70,80,${.10+.12*e._dg+.06*pul})`;cx.lineWidth=Math.max(2,T*.055);cx.beginPath();cx.ellipse(X,Y+R*.95,R*1.15,R*.45,0,0,7);cx.fill();cx.stroke();cx.restore()}
+  return}
+ for(const e of G.en){if(!e._dg)continue;const X=OX+e.x*T,Y=OY+e.y*T+(e.T.fly?-e.T.r*T*.45:0),R=e.T.r*T,s=Math.max(9,T*.2),bx=X+R*1.1+s*.2,by=Y-R*1.45+2;cx.save();cx.fillStyle='#ff4d5e';cx.strokeStyle='rgba(0,0,0,.7)';cx.lineWidth=2;cx.beginPath();cx.moveTo(bx,by-s*.55);cx.lineTo(bx+s*.55,by+s*.45);cx.lineTo(bx-s*.55,by+s*.45);cx.closePath();cx.stroke();cx.fill();cx.fillStyle='#fff';cx.font=`900 ${s*.62}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('!',bx,by+s*.12);cx.restore()}
+ const mw=G.map[0].length*T,mh=G.map.length*T;
+ G.exits.forEach(([c,r],i)=>{const n=DANGR.ex[i];if(!n)return;const txt='⚠ '+n,fs=Math.max(11,T*.27);cx.save();cx.font=`900 ${fs}px sans-serif`;const w=cx.measureText(txt).width+fs*.9,h=fs*1.45;let x=OX+(c+.5)*T-w/2,y=OY+r*T-h-3;if(y<OY+2)y=OY+(r+1)*T+3;x=clamp(x,OX+2,OX+mw-w-2);y=clamp(y,OY+2,OY+mh-h-2);
+  cx.fillStyle='rgba(70,10,20,.92)';cx.strokeStyle='#ff6b78';cx.lineWidth=2;rr(x,y,w,h,h/2);cx.fill();cx.stroke();cx.fillStyle='#ffe0e0';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,x+w/2,y+h/2+1);cx.restore();DANGR.badges.push({x,y,w,h,n})})}
+function drawLeakGlow(){const a=(performance.now()-G.leakAt)/1000;if(a<0||a>.9)return;const k=1-a/.9;let bx=G.leakX,by=G.leakY;const ex=G.exits.slice().sort((p,q)=>Math.hypot(p[0]+.5-bx,p[1]+.5-by)-Math.hypot(q[0]+.5-bx,q[1]+.5-by))[0];if(ex){bx=ex[0]+.5;by=ex[1]+.5}cx.save();cx.beginPath();cx.rect(OX-8,OY-8,G.map[0].length*T+16,G.map.length*T+16);cx.clip();const X=OX+bx*T,Y=OY+by*T,Rr=T*(2.2+a*1.2),g=cx.createRadialGradient(X,Y,0,X,Y,Rr);g.addColorStop(0,`rgba(255,60,70,${.42*k})`);g.addColorStop(.6,`rgba(255,60,70,${.18*k})`);g.addColorStop(1,'rgba(255,60,70,0)');cx.fillStyle=g;cx.fillRect(X-Rr,Y-Rr,Rr*2,Rr*2);cx.strokeStyle=`rgba(255,110,120,${.8*k})`;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,T*(.5+a*1.6),0,7);cx.stroke();cx.restore()}
 function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.map[0].length,t=performance.now()/1000;
  const bgc=backdrop();if(bgc)cx.drawImage(bgc,0,0);else{cx.fillStyle='#0a0e1d';cx.fillRect(0,0,VW,VH)}cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(OX-8,OY-8,C*T+16,R*T+16);
  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=G.map[r][c],x=OX+c*T,y=OY+r*T;
@@ -321,7 +335,7 @@ function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.ma
   const w=T*.8;cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(X-w/2,Y+rr+2,w,8);cx.fillStyle='#7cf0b4';cx.fillRect(X-w/2,Y+rr+2,w*u.hp/u.maxHp,4);cx.fillStyle=u.sp>=u.spMax?'#ffd77a':'#7ab8ff';cx.fillRect(X-w/2,Y+rr+6,w*u.sp/u.spMax,3);
   if(u.cls.block){const n=G.en.filter(e=>e.blk===u).reduce((a,e)=>a+e.T.w,0);cx.fillStyle='#fff';cx.font=`700 ${T*.2}px sans-serif`;cx.textAlign='center';cx.fillText(n+'/'+u.cls.block,X,Y-rr-4)}
   if(u.sp>=u.spMax){const ic=ICON[u.id]&&img(ICON[u.id]);const bs=T*.36+Math.sin(t*8)*2;if(ic&&ic.complete){cx.drawImage(ic,X+rr*.45,Y-rr*1.1,bs,bs)}else{cx.fillStyle='#ffd77a';cx.font=`900 ${T*.24}px serif`;cx.textAlign='center';cx.fillText('技',X+rr*.8,Y-rr*.6)}}cx.restore()}
- for(const e of G.en)ENEMY_DRAW(e,OX+e.x*T,OY+e.y*T,e.T.r*T);
+ drawDanger(t,0);for(const e of G.en)ENEMY_DRAW(e,OX+e.x*T,OY+e.y*T,e.T.r*T);drawDanger(t,1);
  drawWarn(t);
  for(const s of G.shots){const X=OX+s.x*T,Y=OY+s.y*T;cx.fillStyle=s.c;cx.save();cx.translate(X,Y);cx.rotate(t*10);if(s.en||s.heal){cx.beginPath();cx.arc(0,0,4,0,7);cx.fill()}else{cx.fillStyle='#f6e7c1';cx.fillRect(-4,-7,8,14);cx.fillStyle=s.c;cx.fillRect(-2,-5,4,10)}cx.restore()}
  for(const f of G.fx){const X=OX+f.x*T,Y=OY+f.y*T;cx.save();cx.globalAlpha=clamp(f.l*2,0,1);
@@ -330,11 +344,11 @@ function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.ma
   else if(f.t==='ring'){cx.strokeStyle=f.c;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,(f.R||.8)*T*(1-f.l*.6),0,7);cx.stroke()}
   else if(f.t==='pop'){cx.fillStyle=f.c;cx.beginPath();cx.arc(X,Y,T*.3*(1-f.l),0,7);cx.fill()}
   else if(f.t==='slash'){cx.strokeStyle=f.c;cx.lineWidth=4;cx.beginPath();cx.arc(X,Y,T*.35,-1,1);cx.stroke()}cx.restore()}
- drawNames();
+ drawLeakGlow();drawNames();
  if(G.drag)drawDragGhost();
- $('hLife').textContent='❤ '+Math.max(0,G.life);$('hWave').textContent='妖 '+G.killed+'/'+G.total;$('hProg').style.width=(100*(G.killed+G.leak)/G.total)+'%';$('hDP').textContent='符力 '+Math.floor(G.dp)}
+ $('hLife').textContent='❤ '+Math.max(0,G.life);$('hLife').classList.toggle('low',G.life<=Math.max(2,Math.ceil(G.st.life*.3)));$('hWave').textContent='妖 '+G.killed+'/'+G.total;$('hProg').style.width=(100*(G.killed+G.leak)/G.total)+'%';$('hDP').textContent='符力 '+Math.floor(G.dp)}
 let last=performance.now(),barT=0;function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();barT-=dt;if(G&&barT<=0){barT=.3;renderBar();if(G.selU&&!$('upanel').classList.contains('hide')){const b=$('uSk');if(b){const u=G.selU;b.disabled=u.sp<u.spMax;b.textContent=u.sp<u.spMax?'技能蓄力 '+Math.floor(u.sp/u.spMax*100)+'%':'释放技能'}}}requestAnimationFrame(loop)}
 resize();home();requestAnimationFrame(loop);
-window.__TD={get G(){return G},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace};
+window.__TD={get G(){return G},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
