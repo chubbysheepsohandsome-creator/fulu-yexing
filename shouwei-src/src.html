@@ -50,6 +50,33 @@ h1{margin:0;font-size:24px;letter-spacing:4px;color:#ebc77f;text-shadow:0 0 18px
 #hs .q{margin:0;color:#a99c86;font-style:italic;font-size:12px}
 #hs .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:2px}#hs .act .btn{min-height:44px;padding:8px 14px}#hs .act small{color:#ebc77f;font-size:12px;white-space:nowrap}
 #home.wishT{display:flex;flex-direction:column}
+#home.sqT{display:flex;flex-direction:column;overflow:hidden}
+.sqw{display:flex;gap:12px;margin-top:8px;flex:1 1 auto;min-height:0}
+.sqp{flex:0 0 auto;width:236px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.sqh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#c9b6ff;font-weight:800}.sqh small{color:#a99c86;font-weight:400;font-size:11px}
+.slots{display:grid;grid-template-columns:repeat(4,52px);gap:6px}
+.slot{position:relative;width:52px;height:64px;border-radius:9px;overflow:hidden;padding:0;border:2px solid #6fa6d6;background:#141228;color:inherit;font-family:inherit}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.slot.r5{border-color:#f2b84b}.slot.r4{border-color:#b18cff}
+.slot b{position:absolute;top:2px;left:2px;min-width:17px;height:17px;border-radius:9px;background:rgba(10,8,20,.85);border:1px solid #ebc77f;color:#ffd77a;font-size:10px;line-height:15px;text-align:center}
+.slot i{position:absolute;top:2px;right:3px;font-style:normal;font-size:10px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.slot em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.4));line-height:15px;text-align:center;white-space:nowrap;overflow:hidden}
+.slot.emp{border:2px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.04)}.slot.emp span{display:block;color:#8d8577;font-size:11px;line-height:1.3}.slot.emp span:first-child{font-size:20px;color:#6d6452}
+.slot.pop{animation:slpop .35s ease-out}@keyframes slpop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.sqs{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.45}
+.sqs .cn{display:flex;gap:8px;flex-wrap:wrap}.sqs .cn span b{color:#ffd77a}
+.sqs .wn{color:#ffb35c;font-weight:700}.sqs .okk{color:#7cf0b4;font-weight:700}
+#sqAuto{min-height:44px;width:100%}
+.sqr{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:0}
+.flt{display:flex;gap:5px;flex:0 0 auto;overflow-x:auto;scrollbar-width:none}.flt::-webkit-scrollbar{display:none}
+.flt .btn{min-height:40px;padding:4px 10px;font-size:13px;white-space:nowrap;flex:0 0 auto}.flt .btn.z{opacity:.5}.flt .btn small{font-size:10px;opacity:.75;margin-left:2px}
+.sqg{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-auto-rows:118px;gap:7px;margin-top:6px;padding:3px 3px 8px;align-content:start}
+.sqg .hc{height:118px}.sqg .hc .rr{font-size:10px;letter-spacing:-1px}.sqg .hc .nm{font-size:12px;padding:14px 5px 4px}.sqg .hc .nm small{font-size:10px}
+.sqg .hc .ck{position:absolute;right:4px;bottom:34px;min-width:24px;height:24px;border-radius:12px;background:#2fbf7f;color:#04140c;font-weight:900;font-size:12px;line-height:24px;text-align:center;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.sqg .hc.in{outline:3px solid #7cf0b4;outline-offset:-1px}.sqg .hc:not(.in) img{filter:brightness(.82)}
+.sqg .more{border:1px dashed rgba(235,199,127,.5);border-radius:10px;background:rgba(235,199,127,.06);color:#ebc77f;font-family:inherit;font-size:12px;font-weight:700;padding:6px;line-height:1.5}
+.sqg .emp2{grid-column:1/-1;color:#a99c86;font-size:12px;padding:10px}
+
 .wish{display:flex;gap:12px;align-items:stretch;margin-top:8px;flex:1 1 auto;min-height:0;max-height:520px}
 .banner{flex:1;min-width:0;border-radius:14px;overflow:hidden;position:relative;min-height:210px;background:linear-gradient(120deg,#3a1f5c,#14102a);border:1px solid #ebc77f}
 .banner img{position:absolute;right:-2%;bottom:0;height:112%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}.banner::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,14,44,.92) 0%,rgba(24,14,44,.72) 46%,rgba(24,14,44,0) 66%);pointer-events:none}
@@ -177,15 +204,43 @@ function home(){const h=$('home');h.classList.remove('hide');$('hud').classList.
  if(tab==='stage'){const done=n=>SV.stars[n]||0;const nxt=STAGES.find(s=>!done(s.id));const nid=nxt?nxt.id:-1;body=CHAPT.map((cn,c)=>{const ss=STAGES.filter(s=>s.ch===c),got=ss.reduce((a,s)=>a+done(s.id),0);return`<div class="chap"><h3>${cn}<span class="cs">★ ${got}/${ss.length*3}</span></h3><div class="stages">${ss.map(s=>{const lock=s.id>0&&!done(s.id-1);const cur=s.id===nid;return`<button class="stg ${lock?'lock':''} ${s.boss?'boss':''} ${cur?'cur':''} ${done(s.id)===3?'full':''}" data-s="${s.id}" ${lock?'data-lk="'+STAGES[s.id-1].n+'"':''}>${cur?'<i class="go">挑战</i>':''}<b>${lock?'<span class="lk">🔒</span>':''}${s.n}${s.boss?' 首领':''}</b><small>${s.boss?ET[['crow','root','lady'][c]].n:'敌潮 '+s.waves.reduce((a,w)=>a+w.n,0)}</small><div class="st">${'★'.repeat(done(s.id))}<span>${'☆'.repeat(3-done(s.id))}</span></div></button>`}).join('')}</div></div>`}).join('')+`<p style="font-size:12px;color:#a99c86">玩法：把下方角色卡拖到格子上部署（剑客/守御放地面、可阻挡敌人；符术/灵医/远射放高台）。符力随时间增长。技能蓄满后点角色释放。敌人走到出口扣生命。</p>`}
  if(tab==='wish'){const up=HC[SV.up],left5=60-SV.pity5,left4=Math.max(1,10-SV.pity4);const pb=n=>{const c=160*n,poor=SV.sand<c;return`<button class="btn pbtn ${poor?'poor':''}" data-p="${n}"><b>祈愿 ×${n}</b><small>${poor?'差 '+(c-SV.sand)+'✦':c+'✦'}</small></button>`};
   body=`<div class="wish"><div class="banner"><img src="${ART[up.id].card}"><div class="bt"><h2>星垣祈愿</h2><p>五星 UP：<b style="color:#ffd77a">${up.full}</b><br>${up.ultDesc}</p><p class="rt">五星 2%（第 45 抽起递增，60 抽必出）· 四星 12%（每 10 抽保底）· 出五星时 50% 为 UP</p><div class="ups">${['shuang','ziwei','xuange','zhuque','houtu'].map(id=>`<button class="btn ${id===SV.up?'':'g'}" data-up="${id}">${HC[id].name}</button>`).join('')}</div></div></div><div class="wp"><div class="pity">距五星保底 <b>${left5}</b> 抽<div class="pb"><i style="width:${Math.round(SV.pity5/60*100)}%"></i></div>四星必出 ≤ ${left4} 抽 · 已祈愿 ${SV.pulls} 次</div>${pb(1)}${pb(10)}<div class="note">重复角色提升潜能（攻击/生命 +6%，最多 5 层），满潜能返还星砂。</div></div></div>`}
- if(tab==='roster'||tab==='squad'){const ids=HEROES.map(h=>h.id).sort((a,b)=>(SV.owned[b]?1:0)-(SV.owned[a]?1:0)||HC[b].rar-HC[a].rar);
-  body=(tab==='squad'?`<p style="font-size:13px">点角色加入/移出编队（最多 8 人）· 当前 ${SV.squad.length}/8</p>`:'')+`<div class="roster">${ids.map(id=>{const h=HC[id],o=SV.owned[id];return`<button class="hc r${h.rar} ${o?'':'lock'} ${SV.squad.includes(id)?'in':''} ${tab==='roster'&&sel===id?'sel':''}" data-h="${id}"><img src="${ART[id].card}"><span class="rr">${'★'.repeat(h.rar)}</span>${o?`<span class="lv">Lv.${o.lv}${o.pot?' 潜'+o.pot:''}</span>`:''}<div class="nm">${h.name}<small>${CLS[h.cls].n} · ${EL[h.el].n} · ${h.cost}符力</small></div></button>`}).join('')}</div>`}
- h.innerHTML=top+body;h.classList.toggle('wishT',tab==='wish');heroSheet();
+ if(tab==='squad')body=squadBody();
+ if(tab==='roster'){const ids=HEROES.map(h=>h.id).sort((a,b)=>(SV.owned[b]?1:0)-(SV.owned[a]?1:0)||HC[b].rar-HC[a].rar);
+  body=`<div class="roster">${ids.map(id=>{const h=HC[id],o=SV.owned[id];return`<button class="hc r${h.rar} ${o?'':'lock'} ${SV.squad.includes(id)?'in':''} ${sel===id?'sel':''}" data-h="${id}"><img src="${ART[id].card}"><span class="rr">${'★'.repeat(h.rar)}</span>${o?`<span class="lv">Lv.${o.lv}${o.pot?' 潜'+o.pot:''}</span>`:''}<div class="nm">${h.name}<small>${CLS[h.cls].n} · ${EL[h.el].n} · ${h.cost}符力</small></div></button>`}).join('')}</div>`}
+ h.innerHTML=top+body;h.classList.toggle('wishT',tab==='wish');h.classList.toggle('sqT',tab==='squad');heroSheet();if(tab==='squad')squadWire(h);
  h.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;home()});
  h.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.lk){toast('先通关 '+b.dataset.lk+' 才能挑战');sfx('no',.4);return}startStage(+b.dataset.s)});const cu=h.querySelector('.stg.cur');if(cu&&tab==='stage'&&!home._sc){home._sc=1;requestAnimationFrame(()=>cu.scrollIntoView({block:'center',inline:'nearest'}))}
  h.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{SV.up=b.dataset.up;save();home()});
  h.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>doPull(+b.dataset.p));
  h.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const id=b.dataset.h;if(tab==='roster'){sel=id;sfx('ok',.35,1.3);home();return}if(!SV.owned[id]){toast('还没有获得这位角色，去祈愿吧');return}if(tab==='squad'){const i=SV.squad.indexOf(id);if(i>=0){if(SV.squad.length>1)SV.squad.splice(i,1)}else if(SV.squad.length<8)SV.squad.push(id);save()}else sel=id;home()});
  }
+// ---------- 编队页（手机横屏：左侧 8 个编队位 + 阵容检查，右侧按职业筛选的已拥有角色）----------
+let sqf='all',sqPop=null,sqScroll=0;const SQCLS=['sword','guard','caster','medic','snipe'];
+function sqCheck(ids){const n=k=>ids.filter(id=>HC[id].cls===k).length,gr=n('sword')+n('guard'),hi=ids.length-gr,avg=ids.length?Math.round(ids.reduce((a,id)=>a+HC[id].cost,0)/ids.length):0;
+ const w=[];if(!gr)w.push('没有剑客/守御：妖物无人阻挡，会直接走到出口');else if(gr<2&&ids.length>=4)w.push('只有 1 位地面阻挡，多入口关卡容易漏怪');if(!hi)w.push('没有高台角色：缺少远程输出');else if(!n('medic')&&ids.length>=4)w.push('没有灵医：地面角色掉血无人治疗');if(ids.length<6&&Object.keys(SV.owned).length>ids.length)w.push('还有空位，多带几位更稳');
+ return{gr,hi,avg,n,w}}
+function autoSquad(){const own=Object.keys(SV.owned),sc=id=>HC[id].rar*100+SV.owned[id].lv*3+SV.owned[id].pot*4,by=k=>own.filter(id=>HC[id].cls===k).sort((a,b)=>sc(b)-sc(a));
+ if(own.length<=8)return own.slice().sort((a,b)=>HC[a].cost-HC[b].cost);
+ const pick=[],add=id=>{if(id&&!pick.includes(id)&&pick.length<8)pick.push(id)};
+ add(by('guard')[0]);by('sword').slice(0,2).forEach(add);if(pick.filter(id=>CLS[HC[id].cls].ground).length<2)by('guard').slice(1,3).forEach(add);add(by('medic')[0]);add(by('snipe')[0]);add(by('caster')[0]);
+ own.slice().sort((a,b)=>sc(b)-sc(a)).forEach(add);return pick.sort((a,b)=>HC[a].cost-HC[b].cost)}
+function squadBody(){const sq=SV.squad,own=Object.keys(SV.owned),ck=sqCheck(sq);
+ const slots=Array.from({length:8},(_,i)=>{const id=sq[i];if(!id)return`<button class="slot emp" data-e="1"><span>＋</span><span>空位</span></button>`;const h=HC[id];return`<button class="slot r${h.rar} ${sqPop===id?'pop':''}" data-sl="${id}"><img src="${ART[id].card}"><b>${h.cost}</b><i>${i+1}</i><em>${h.name}·${CLS[h.cls].n}</em></button>`}).join('');
+ const sum=`<div class="sqs"><div class="cn"><span>地面 <b>${ck.gr}</b></span><span>高台 <b>${ck.hi}</b></span><span>平均 <b>${ck.avg}</b> 符力</span></div>${ck.w.length?ck.w.slice(0,2).map(t=>`<div class="wn">⚠ ${t}</div>`).join(''):'<div class="okk">✓ 阵容齐全：有阻挡、有输出、有治疗</div>'}</div>`;
+ const cnt=k=>own.filter(id=>k==='all'||HC[id].cls===k).length;
+ const flt=[['all','全部'],...SQCLS.map(k=>[k,CLS[k].n])].map(([k,n])=>`<button class="btn ${sqf===k?'':'g'} ${cnt(k)?'':'z'}" data-f="${k}">${n}<small>${cnt(k)}</small></button>`).join('');
+ const ids=own.filter(id=>sqf==='all'||HC[id].cls===sqf).sort((a,b)=>(sq.includes(b)?1:0)-(sq.includes(a)?1:0)||HC[b].rar-HC[a].rar||SV.owned[b].lv-SV.owned[a].lv);
+ const lockN=HEROES.length-own.length;
+ const cards=ids.map(id=>{const h=HC[id],o=SV.owned[id],k=sq.indexOf(id);return`<button class="hc r${h.rar} ${k>=0?'in':''}" data-q="${id}"><img src="${ART[id].card}"><span class="rr">${'★'.repeat(h.rar)}</span><span class="lv">Lv.${o.lv}${o.pot?' 潜'+o.pot:''}</span>${k>=0?`<span class="ck">✓${k+1}</span>`:''}<div class="nm">${h.name}<small>${CLS[h.cls].n} · ${EL[h.el].n} · ${h.cost}符力</small></div></button>`}).join('')+(ids.length?'':`<div class="emp2">还没有${CLS[sqf]?CLS[sqf].n:''}角色</div>`)+(lockN?`<button class="more" id="sqWish">还有 ${lockN} 位未获得<br>去祈愿 ›</button>`:'');
+ return`<div class="sqw"><div class="sqp"><div class="sqh">出战编队 ${sq.length}/8<small>点头像移出</small></div><div class="slots">${slots}</div>${sum}<button class="btn" id="sqAuto">一键编队</button></div><div class="sqr"><div class="flt">${flt}</div><div class="sqg">${cards}</div></div></div>`}
+function sqToggle(id){const i=SV.squad.indexOf(id);if(i>=0){if(SV.squad.length<=1){toast('编队至少要有 1 人');sfx('no',.4);return}SV.squad.splice(i,1);sqPop=null;sfx('ok',.3,.85)}else{if(SV.squad.length>=8){toast('编队已满（8 人），先点左侧头像移出一位');sfx('no',.4);return}SV.squad.push(id);sqPop=id;sfx('ok',.4,1.2)}save();home()}
+function squadWire(h){const g=h.querySelector('.sqg');if(g){g.scrollTop=sqScroll;g.onscroll=()=>{sqScroll=g.scrollTop}}sqPop=null;
+ h.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>sqToggle(b.dataset.sl));
+ h.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{toast('点右侧角色卡加入编队');sfx('ok',.25,1.4)});
+ h.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>sqToggle(b.dataset.q));
+ h.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{sqf=b.dataset.f;sqScroll=0;sfx('ok',.25,1.4);home()});
+ const w=$('sqWish');if(w)w.onclick=()=>{tab='wish';home()};
+ $('sqAuto').onclick=()=>{const n=autoSquad();const same=n.length===SV.squad.length&&n.every((x,i)=>x===SV.squad[i]);SV.squad=n;save();sfx('ok',.45,1.1);toast(same?'已经是推荐编队':'已按职业搭配与稀有度、等级自动编队');sqScroll=0;home()}}
 // ---------- 角色详情（手机上直接弹出，不再藏在列表最下方）----------
 const CLSTIP={sword:'定位：放在妖路上近战，可拦住 2 只妖物',guard:'定位：放在妖路上，血厚防高，可拦住 3 只妖物',caster:'定位：放在高台，法术同时打中一小片妖物',medic:'定位：放在高台，为射程内受伤的同伴治疗',snipe:'定位：放在高台，射程最远，单体伤害最高'};
 function rosterIds(){return HEROES.map(h=>h.id).sort((a,b)=>(SV.owned[b]?1:0)-(SV.owned[a]?1:0)||HC[b].rar-HC[a].rar)}
@@ -456,6 +511,6 @@ function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.ma
  $('hLife').textContent='❤ '+Math.max(0,G.life);$('hLife').classList.toggle('low',G.life<=Math.max(2,Math.ceil(G.st.life*.3)));$('hWave').textContent='妖 '+G.killed+'/'+G.total;$('hProg').style.width=(100*(G.killed+G.leak)/G.total)+'%';$('hDP').textContent='符力 '+Math.floor(G.dp)}
 let last=performance.now(),barT=0;function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();barT-=dt;if(G&&barT<=0){barT=.3;renderBar();if(G.selU&&!$('upanel').classList.contains('hide')){const b=$('uSk');if(b){const u=G.selU;b.disabled=u.sp<u.spMax;b.textContent=u.sp<u.spMax?'技能蓄力 '+Math.floor(u.sp/u.spMax*100)+'%':'释放技能'}}}requestAnimationFrame(loop)}
 resize();home();requestAnimationFrame(loop);
-window.__TD={get G(){return G},home(){home()},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},get routes(){return ROUTER},routeOf,SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace};
+window.__TD={get G(){return G},home(){home()},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},get routes(){return ROUTER},routeOf,SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace,autoSquad,sqCheck};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
