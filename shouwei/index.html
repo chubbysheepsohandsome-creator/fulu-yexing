@@ -638,11 +638,69 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over
 let LAY=null,LAYK='',LAYOK=1;function mapLayer(){const k=[VW,VH,T,OX,OY,DPR,G.st.id,G.st.ch].join();if(LAY&&LAYK===k)return LAY;LAYOK=1;
  if(!LAY)LAY=document.createElement('canvas');LAY.width=VW*DPR;LAY.height=VH*DPR;const l=LAY.getContext('2d');l.setTransform(DPR,0,0,DPR,0,0);const R=G.map.length,C=G.map[0].length;
  const bgc=backdrop();if(bgc)l.drawImage(bgc,0,0,VW,VH);else{LAYOK=0;l.fillStyle='#0a0e1d';l.fillRect(0,0,VW,VH)}l.fillStyle='rgba(0,0,0,.25)';l.fillRect(OX-8,OY-8,C*T+16,R*T+16);
- const wl=(cc,rr)=>{const q=G.map[rr]&&G.map[rr][cc];return q==='X'||q==='#'||q==null};
- for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=G.map[r][c],x=OX+c*T,y=OY+r*T;if(ch==='X'){l.drawImage(tileTex('wall',(r*7+c*13)%8),x,y,T,T);continue}if(ch==='#')continue;
-  l.drawImage(tileTex('ground'),x,y,T,T);l.fillStyle='rgba(0,0,0,.28)';if(wl(c,r-1))l.fillRect(x,y,T,T*.12);if(wl(c-1,r))l.fillRect(x,y,T*.1,T)}
- for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(G.map[r][c]!=='#')continue;const x=OX+c*T,y=OY+r*T,h=T*.14;l.fillStyle='rgba(0,0,0,.35)';l.fillRect(x+T*.08,y+T*.1,T,T);l.fillStyle='#3d3557';l.fillRect(x,y+T-h,T,h);l.drawImage(tileTex('hi'),x,y-h,T,T);l.fillStyle='rgba(255,240,200,.18)';l.fillRect(x,y-h,T,2);l.fillRect(x,y-h,2,T)}
+ terrain(l,R,C);
  LAYK=LAYOK?k:'';return LAY}
+// 地形：程序化绘制并缓存在地图层（只在尺寸/关卡变化时画一次，每帧零额外开销）：
+// 草地明暗斑 + 草叶，夯土路面（中间踩出的浅色磨痕连成一条路、碎土与小石子、草边压到路沿、墙脚阴影），
+// 石砌高台（2×2 石板 + 缝隙 + 倒角高光/暗边 + 裂纹与青苔 + 前立面错缝砖 + 投影 + 金色角标提示可部署）
+const TPAL=[{p:[128,86,54],s:[138,156,192]},{p:[118,92,66],s:[150,146,164]},{p:[120,74,56],s:[128,122,150]}];
+function hsh(a,b,k){let h=(a*374761393+b*668265263+k*1274126177)|0;h=Math.imul(h^(h>>>13),1103515245);h^=h>>>16;return (h>>>0)/4294967296}
+const rgbm=(c,m,a)=>`rgba(${Math.min(255,c[0]*m|0)},${Math.min(255,c[1]*m|0)},${Math.min(255,c[2]*m|0)},${a==null?1:a})`;
+function terrain(l,R,C){const P=TPAL[G.st.ch]||TPAL[0],M=G.map,at=(c,r)=>M[r]&&M[r][c],wk=(c,r)=>{const q=at(c,r);return q==='.'||q==='E'||q==='S'},
+ gr=(c,r)=>{const q=at(c,r);return q==='X'||q==null},lw=Math.max(1,T*.035);
+ // 草地
+ const tuftA=[],tuftB=[];
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(M[r][c]!=='X')continue;const x=OX+c*T,y=OY+r*T,v=(r*7+c*13)%8;l.drawImage(tileTex('wall',v),x,y,T,T);
+  const s=hsh(c,r,1);l.fillStyle=s<.5?`rgba(0,10,20,${.16*(.5-s)*2})`:`rgba(120,190,150,${.07*(s-.5)*2})`;l.fillRect(x,y,T,T);
+  for(let i=0;i<6;i++){const px=x+T*(.08+.84*hsh(c,r,10+i)),py=y+T*(.15+.8*hsh(c,r,20+i)),len=T*(.07+.06*hsh(c,r,30+i)),L=i%2?tuftA:tuftB;L.push(px,py,px-len*.35,py-len,px+len*.3,py-len*.9)}}
+ for(const [L,col] of [[tuftA,'rgba(150,215,170,.22)'],[tuftB,'rgba(10,30,25,.35)']]){l.strokeStyle=col;l.lineWidth=lw;l.beginPath();for(let i=0;i<L.length;i+=6){l.moveTo(L[i],L[i+1]);l.lineTo(L[i+2],L[i+3]);l.moveTo(L[i],L[i+1]);l.lineTo(L[i+4],L[i+5])}l.stroke()}
+ // 路面底色
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!wk(c,r))continue;const x=OX+c*T,y=OY+r*T;l.fillStyle=rgbm(P.p,.78+.08*hsh(c,r,2));l.fillRect(x,y,T,T)}
+ // 中间踩出来的浅色磨痕（与相邻路面连成一条）
+ l.fillStyle=rgbm(P.p,1.12,.5);for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!wk(c,r))continue;const x=OX+c*T,y=OY+r*T,a=T*.24,b=T*.52;l.fillRect(x+a,y+a,b,b);
+  if(wk(c+1,r))l.fillRect(x+a+b,y+a,T-b,b);if(wk(c,r+1))l.fillRect(x+a,y+a+b,b,T-b);if(wk(c+1,r)&&wk(c,r+1)&&wk(c+1,r+1))l.fillRect(x+a+b,y+a+b,T-b,T-b)}
+ l.fillStyle=rgbm(P.p,1.25,.32);for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!wk(c,r))continue;const x=OX+c*T,y=OY+r*T,a=T*.36,b=T*.28;l.fillRect(x+a,y+a,b,b);
+  if(wk(c+1,r))l.fillRect(x+a+b,y+a,T-b,b);if(wk(c,r+1))l.fillRect(x+a,y+a+b,b,T-b);if(wk(c+1,r)&&wk(c,r+1)&&wk(c+1,r+1))l.fillRect(x+a+b,y+a+b,T-b,T-b)}
+ // 碎土斑点 + 小石子
+ const dk=[],lt=[],peb=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!wk(c,r))continue;const x=OX+c*T,y=OY+r*T;
+  for(let i=0;i<10;i++){const s=T*(.025+.03*hsh(c,r,40+i));(i%3?dk:lt).push(x+T*(.05+.9*hsh(c,r,50+i)),y+T*(.05+.9*hsh(c,r,60+i)),s)}
+  if(hsh(c,r,3)<.55)peb.push(x+T*(.15+.7*hsh(c,r,4)),y+T*(.15+.7*hsh(c,r,5)),T*(.04+.035*hsh(c,r,6)))}
+ l.fillStyle=rgbm(P.p,.55,.45);for(let i=0;i<dk.length;i+=3)l.fillRect(dk[i],dk[i+1],dk[i+2],dk[i+2]*.8);
+ l.fillStyle=rgbm(P.p,1.45,.35);for(let i=0;i<lt.length;i+=3)l.fillRect(lt[i],lt[i+1],lt[i+2],lt[i+2]*.7);
+ l.fillStyle='rgba(0,0,0,.35)';l.beginPath();for(let i=0;i<peb.length;i+=3){l.moveTo(peb[i]+peb[i+2]*1.1,peb[i+1]+peb[i+2]*.35);l.ellipse(peb[i]+peb[i+2]*.15,peb[i+1]+peb[i+2]*.35,peb[i+2]*1.1,peb[i+2]*.7,0,0,7)}l.fill();
+ l.fillStyle='rgba(176,170,168,.7)';l.beginPath();for(let i=0;i<peb.length;i+=3){l.moveTo(peb[i]+peb[i+2],peb[i+1]);l.ellipse(peb[i],peb[i+1],peb[i+2],peb[i+2]*.7,0,0,7)}l.fill();
+ l.fillStyle='rgba(255,255,255,.35)';l.beginPath();for(let i=0;i<peb.length;i+=3){l.moveTo(peb[i],peb[i+1]-peb[i+2]*.3);l.ellipse(peb[i]-peb[i+2]*.3,peb[i+1]-peb[i+2]*.3,peb[i+2]*.35,peb[i+2]*.22,0,0,7)}l.fill();
+ // 路沿：墙脚/草地投下的阴影（月光从左上来），草叶压到路沿
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!wk(c,r))continue;const x=OX+c*T,y=OY+r*T;
+  if(!wk(c,r-1)){const g=l.createLinearGradient(0,y,0,y+T*.22);g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(1,'rgba(0,0,0,0)');l.fillStyle=g;l.fillRect(x,y,T,T*.22)}
+  if(!wk(c-1,r)){const g=l.createLinearGradient(x,0,x+T*.16,0);g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(1,'rgba(0,0,0,0)');l.fillStyle=g;l.fillRect(x,y,T*.16,T)}
+  if(!wk(c,r+1)){l.fillStyle='rgba(255,230,190,.07)';l.fillRect(x,y+T-T*.06,T,T*.06)}}
+ l.fillStyle='rgba(24,74,56,.95)';l.beginPath();for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!wk(c,r))continue;const x=OX+c*T,y=OY+r*T;
+  for(const [dc,dr] of [[0,-1],[0,1],[-1,0],[1,0]]){if(!gr(c+dc,r+dr))continue;for(let i=0;i<5;i++){const u=(i+.2+.6*hsh(c*4+dc+1,r*4+dr+1,70+i))/5,w=T*.07,d=T*(.05+.07*hsh(c,r,80+i+dc*3+dr*7));
+   let ax,ay,bx,by,px,py;if(dr){const ey=dr<0?y:y+T,s=dr<0?1:-1;ax=x+u*T-w/2;bx=ax+w;ay=by=ey;px=ax+w/2;py=ey+s*d}else{const ex=dc<0?x:x+T,s=dc<0?1:-1;ay=y+u*T-w/2;by=ay+w;ax=bx=ex;py=ay+w/2;px=ex+s*d}
+   l.moveTo(ax,ay);l.lineTo(px,py);l.lineTo(bx,by)}}}l.fill();
+ // 石砌高台
+ const h=T*.14,g=Math.max(1,T*.035);
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(M[r][c]!=='#')continue;const x=OX+c*T,y=OY+r*T;l.fillStyle='rgba(0,0,0,.38)';l.fillRect(x+T*.1,y+T*.08,T,T);}
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(M[r][c]!=='#')continue;const x=OX+c*T,y=OY+r*T,top=y-h;
+  // 前立面：错缝砖
+  const fg=l.createLinearGradient(0,y+T-h,0,y+T);fg.addColorStop(0,rgbm(P.s,.5));fg.addColorStop(1,rgbm(P.s,.3));l.fillStyle=fg;l.fillRect(x,y+T-h,T,h);
+  l.strokeStyle='rgba(10,10,25,.55)';l.lineWidth=lw;l.beginPath();l.moveTo(x,y+T-h/2);l.lineTo(x+T,y+T-h/2);const o=(c%2)*T/6;for(let k=0;k<3;k++){const jx=x+o+k*T/3+T/12;l.moveTo(jx,y+T-h);l.lineTo(jx,y+T-h/2);l.moveTo(jx+T/6,y+T-h/2);l.lineTo(jx+T/6,y+T)}l.stroke();
+  // 顶面：缝隙底色 + 2×2 石板
+  l.fillStyle=rgbm(P.s,.38);l.fillRect(x,top,T,T);const hw=(T-g*3)/2;
+  for(let i=0;i<4;i++){const sx=x+g+(i%2)*(hw+g),sy=top+g+(i>>1)*(hw+g),m=.8+.15*hsh(c*2+(i%2),r*2+(i>>1),7);
+   const sg=l.createLinearGradient(sx,sy,sx+hw,sy+hw);sg.addColorStop(0,rgbm(P.s,m*1.08));sg.addColorStop(1,rgbm(P.s,m*.9));l.fillStyle=sg;l.fillRect(sx,sy,hw,hw);
+   l.fillStyle='rgba(255,255,255,.16)';l.fillRect(sx,sy,hw,g*.8);l.fillRect(sx,sy,g*.8,hw);l.fillStyle='rgba(0,0,20,.22)';l.fillRect(sx,sy+hw-g*.8,hw,g*.8);l.fillRect(sx+hw-g*.8,sy,g*.8,hw);
+   const q=hsh(c,r,90+i);if(q<.07){l.strokeStyle='rgba(20,20,40,.45)';l.lineWidth=lw*.8;l.beginPath();const cx0=sx+hw*(.2+.3*hsh(c,r,91+i)),cy0=sy+hw*(.15+.2*hsh(c,r,92+i));l.moveTo(cx0,cy0);l.lineTo(cx0+hw*.18,cy0+hw*.25);l.lineTo(cx0+hw*.12,cy0+hw*.5);l.lineTo(cx0+hw*.3,cy0+hw*.62);l.stroke()}
+   else if(q>.86){l.fillStyle='rgba(96,150,100,.35)';for(let k=0;k<4;k++){const mx=sx+hw*hsh(c,r,100+i*4+k),my=sy+hw*(.75+.25*hsh(c,r,120+i*4+k));l.fillRect(mx,my-g,g*1.6,g*1.3)}}}
+  // 外沿倒角：左上受光，右下暗
+  l.fillStyle='rgba(255,240,210,.2)';l.fillRect(x,top,T,Math.max(1.5,T*.03));l.fillRect(x,top,Math.max(1.5,T*.03),T);l.fillStyle='rgba(0,0,20,.3)';l.fillRect(x+T-Math.max(1.5,T*.03),top,Math.max(1.5,T*.03),T);
+  // 金色角标：可部署高台
+  const k=T*.16,e=T*.07;l.strokeStyle='rgba(235,199,127,.45)';l.lineWidth=Math.max(1.2,T*.035);l.beginPath();
+  for(const [ux,uy,sx,sy] of [[x+e,top+e,1,1],[x+T-e,top+e,-1,1],[x+e,top+T-e,1,-1],[x+T-e,top+T-e,-1,-1]]){l.moveTo(ux,uy+sy*k);l.lineTo(ux,uy);l.lineTo(ux+sx*k,uy)}l.stroke()}
+ // 整体：月光从左上洒下，四角压暗
+ const mw=C*T,mh=R*T,mg=l.createLinearGradient(OX,OY,OX+mw*.6,OY+mh);mg.addColorStop(0,'rgba(180,190,255,.07)');mg.addColorStop(1,'rgba(180,190,255,0)');l.fillStyle=mg;l.fillRect(OX,OY-h,mw,mh+h);
+ const vg=l.createRadialGradient(OX+mw/2,OY+mh/2,Math.min(mw,mh)*.35,OX+mw/2,OY+mh/2,Math.hypot(mw,mh)*.6);vg.addColorStop(0,'rgba(0,0,10,0)');vg.addColorStop(1,'rgba(0,0,10,.3)');l.fillStyle=vg;l.fillRect(OX,OY-h,mw,mh+h)}
 // 角色光晕：预渲染的径向渐变贴图，代替每帧 shadowBlur（手机上很耗电）
 const GLOW={};function glowSpr(c){if(GLOW[c])return GLOW[c];const s=document.createElement('canvas');s.width=s.height=96;const b=s.getContext('2d'),n=parseInt(c.slice(1),16),rgb=(n>>16)+','+(n>>8&255)+','+(n&255),g=b.createRadialGradient(48,48,0,48,48,48);
  g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(.55,`rgba(${rgb},.8)`);g.addColorStop(.78,`rgba(${rgb},.32)`);g.addColorStop(1,`rgba(${rgb},0)`);b.fillStyle=g;b.fillRect(0,0,96,96);return GLOW[c]=s}
