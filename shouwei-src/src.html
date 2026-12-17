@@ -174,7 +174,7 @@ body.side #bar{left:auto;top:46px;bottom:4px;width:146px;flex-wrap:wrap;align-co
 #pm .vrow{display:flex;align-items:center;gap:6px;margin-top:4px}#pm .vrow span{display:flex;align-items:center;gap:4px;color:#d9ccb3;font-weight:700;font-size:14px;margin-right:4px}#pm .vrow .btn{width:auto;min-width:46px;min-height:44px;padding:6px 10px}
 .top .tr{display:flex;align-items:center;gap:8px}.btn.snd{display:flex;align-items:center;gap:3px;min-height:40px;min-width:56px;padding:6px 10px;border-radius:20px;font-size:13px}.btn.snd.off{color:#8d8678}
 #bAuto.on{background:linear-gradient(180deg,#7cf0b4,#3aa77a);color:#08140e}
-#hud .prog{width:110px;height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}#hud .prog i{display:block;height:100%;background:#ebc77f}
+#hud .prog{position:relative;width:110px;height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}#hud .prog i{position:absolute;left:0;top:0;bottom:0;background:#ebc77f}#hProgT{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,236,220,.6);display:none}#hPct{display:none;font-style:normal;font-size:12px;margin-left:6px;color:#ffc4c4;min-width:30px;text-align:right}#hWP{display:inline-flex;align-items:center;transform-origin:50% 50%;min-height:24px}#hWP.boss{border-color:rgba(255,106,106,.85);background:rgba(54,8,18,.88);color:#ffd6d6}#hWP.boss .prog{height:9px;width:96px;border-radius:5px;outline:1px solid rgba(255,190,190,.35)}#hWP.boss{position:relative}#hWP.boss::after{content:'';position:absolute;left:-3px;right:-3px;top:-10px;bottom:-10px}#hWP.boss #hProgT,#hWP.boss #hPct{display:inline-block}#hWP.boss #hWave{max-width:5.2em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#hWP.bin{animation:bossIn .7s ease-out}@keyframes bossIn{0%{transform:scale(1.22)}100%{transform:scale(1)}}
 #hudR .btn{padding:7px 12px;min-height:38px}
 #tut{position:fixed;z-index:39;background:rgba(36,26,8,.93);border:1px solid #ffd77a;border-radius:14px;padding:6px 14px;opacity:0;transition:opacity .3s;pointer-events:none;color:#fff3d6;box-shadow:0 4px 14px rgba(0,0,0,.4)}#tut.on{opacity:1}#tut b{color:#ffd77a;margin-right:8px;font-weight:900}
 #tutH{position:fixed;left:0;top:0;z-index:38;width:40px;height:48px;pointer-events:none;opacity:0;will-change:transform}#tutH span{position:absolute;inset:0;transform-origin:14px 3px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}#tutH img{position:absolute;left:-8px;top:-50px;width:44px;height:44px;border-radius:50%;border:2px solid #ffd77a;object-fit:cover;object-position:50% 12%;opacity:0;background:#1a1730}#tutH i{position:absolute;left:-6px;top:-17px;width:40px;height:40px;border-radius:50%;border:3px solid #ffd77a;opacity:0;box-sizing:border-box}
@@ -184,7 +184,7 @@ body.side #bar{left:auto;top:46px;bottom:4px;width:146px;flex-wrap:wrap;align-co
 </style></head><body>
 <div id="app"><canvas id="cv"></canvas>
 <div id="home" class="scr"></div>
-<div id="hud" class="hide"><div style="display:flex;gap:6px"><span class="pill" id="hLife">❤ 10</span><span class="pill"><span id="hWave">妖 0/0</span><span class="prog"><i id="hProg"></i></span></span><span class="pill" id="hDP">符力 0</span></div><div id="hudR"><button class="btn g hide" id="bTut">跳过引导</button><button class="btn g" id="bAuto">自动技能</button><button class="btn g" id="bSpd">1×</button><button class="btn g" id="bPause">暂停</button></div></div>
+<div id="hud" class="hide"><div style="display:flex;gap:6px"><span class="pill" id="hLife">❤ 10</span><span class="pill" id="hWP"><span id="hWave">妖 0/0</span><span class="prog"><b id="hProgT"></b><i id="hProg"></i></span><em id="hPct"></em></span><span class="pill" id="hDP">符力 0</span></div><div id="hudR"><button class="btn g hide" id="bTut">跳过引导</button><button class="btn g" id="bAuto">自动技能</button><button class="btn g" id="bSpd">1×</button><button class="btn g" id="bPause">暂停</button></div></div>
 <div id="bar" class="hide"></div>
 <div id="upanel" class="hide"></div><div id="epanel" class="hide"></div>
 <div id="res" class="hide"></div><div id="brf" class="hide"></div>
@@ -798,7 +798,15 @@ function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.ma
  cx.lineCap='butt';
  drawLeakGlow();drawNames();
  if(G.drag)drawDragGhost();
- $('hLife').textContent='❤ '+Math.max(0,G.life);$('hLife').classList.toggle('low',G.life<=Math.max(2,Math.ceil(G.st.life*.3)));$('hWave').textContent='妖 '+G.killed+'/'+G.total;$('hProg').style.width=(100*(G.killed+G.leak)/G.total)+'%';$('hDP').textContent='符力 '+Math.floor(G.dp)}
+ $('hLife').textContent='❤ '+Math.max(0,G.life);$('hLife').classList.toggle('low',G.life<=Math.max(2,Math.ceil(G.st.life*.3)));bossHud();$('hDP').textContent='符力 '+Math.floor(G.dp)}
+// 首领血条：首领在场时，顶部"妖 N/M"进度条换成首领名 + 血条（含刚掉血残影）+ 百分比；点它打开首领情报卡
+function hudBoss(){let b=null,bd=1e9;for(const e of G.en){if(e.dead||!e.T.boss)continue;const d=enemyExitDist(e);if(d<bd){bd=d;b=e}}return b}
+let BOSSH=null;function bossHud(){const P=$('hWP'),b=hudBoss();if(b){const f=clamp(b.hp/b.maxHp,0,1),tr=clamp(Math.max(b.hp,b.hpT==null?b.hp:b.hpT)/b.maxHp,0,1);
+ if(BOSSH!==b){BOSSH=b;P.classList.add('boss');P.classList.remove('bin');void P.offsetWidth;P.classList.add('bin');P.setAttribute('aria-label','首领血量')}
+ $('hWave').textContent=b.T.n;const pi=$('hProg');pi.style.width=(100*f)+'%';pi.style.background=f>.5?'linear-gradient(90deg,#b8203a,#ff5a6a)':f>.25?'linear-gradient(90deg,#c2501c,#ff9a4a)':'linear-gradient(90deg,#c9961c,#ffd75a)';$('hProgT').style.width=(100*tr)+'%';$('hPct').textContent=(b.hp>0?Math.max(1,Math.round(f*100)):0)+'%';return}
+ if(BOSSH){BOSSH=null;P.classList.remove('boss','bin');$('hProg').style.background='';P.removeAttribute('aria-label')}
+ $('hWave').textContent='妖 '+G.killed+'/'+G.total;$('hProg').style.width=(100*(G.killed+G.leak)/G.total)+'%'}
+$('hWP').onpointerdown=ev=>{if(!G||G.over||G.tut)return;const b=hudBoss();if(!b)return;ev.preventDefault();ev.stopPropagation();if(G.selE===b){hideE();return}G.drag=null;G.pick=null;showE(b);renderBar()};
 let last=performance.now(),barT=0;let lastDraw=0,homeClr=0,lastSig=0;function stSig(){let k=G.t*7+G.en.length*131+G.units.length*977+G.fx.length*17+(G.selE?3:0)+(G.selU?5:0)+(G.drag?11:0)+(G.pick?13:0);for(const e of G.en)k+=e.x*3.1+e.y*5.3+e.hp+(e.blk?1:0);for(const u of G.units)k+=u.hp+u.sp*2+u.c*7+u.r*11;return k}function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);
  // 省电：主页不画战场；暂停/结算时每 0.2 秒才重画一次（触摸时立即重画）
  if(!G){if(!homeClr){draw();homeClr=1}}else{homeClr=0;const sg=G.paused||G.over?stSig():0;if(!(G.paused||G.over)||DIRTY||sg!==lastSig||n-lastDraw>200){draw();lastDraw=n;DIRTY=0;lastSig=sg}}barT-=dt;if(G&&barT<=0){barT=.3;renderBar();refreshE();refreshU()}if(G&&G.tut)tutTick(n);requestAnimationFrame(loop)}
