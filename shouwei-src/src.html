@@ -631,12 +631,22 @@ let DRAGR=null;function drawDragGhost(){const D=G.drag,h=HC[D.id];DRAGR=null;if(
  cx.save();cx.font=`800 ${fs}px -apple-system,'PingFang SC',sans-serif`;const w=cx.measureText(msg).width+fs*1.2,hh=fs*1.7;let x=clamp(gx-w/2,4,VW-w-4),y=gy-r-hh-4;if(y<TOP)y=gy+r+4;if(y+hh>VH-2)y=VH-hh-2;DRAGR={x,y,w,h:hh,gx,gy,r,msg};
  rr(x,y,w,hh,hh/2);cx.fillStyle='rgba(10,12,26,.9)';cx.fill();cx.lineWidth=2;cx.strokeStyle=col;cx.stroke();cx.fillStyle=col;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(msg,x+w/2,y+hh/2+1);cx.restore()}
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+// 预警徽章摆放：依次试入口上方（逐层叠放）、下方、左、右，选第一个不压已部署角色、不压其它徽章、不进 HUD、不出地图的位置；实在放不下就选遮挡最少的并变半透明
+function warnPlace(X,Y,pw,ph){const mw=G.map[0].length*T,mh=G.map.length*T,L=Math.max(4,OX),R=Math.min(VW-4,OX+mw),TOP=50,BOT=Math.min(VH-2,OY+mh);
+ const UR=G.units.map(u=>{const X0=OX+u.x*T,Y0=OY+u.y*T-(G.map[u.r][u.c]==='#'?T*.14:0),r=T*.42;return {x:X0-r-3,y:Y0-r-5,w:r*2+6,h:r*2+16}});
+ const ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+ const C=[],DX=[0,.5,-.5,1,-1,1.5,-1.5,2,-2,3,-3];for(let k=0;k<4;k++){const ya=Y-T*.5-6-ph-k*(ph+4),yb=Y+T*.5+6+k*(ph+4);for(const d of DX){const x=clamp(X-pw/2+d*T,L,Math.max(L,R-pw)),c=k*2.2+Math.abs(d)*1.2;C.push([x,ya,c],[x,yb,c+.5])}}
+ for(let k=0;k<3;k++)for(const s of [-1,1]){const x=s<0?X-T*.5-6-pw:X+T*.5+6;C.push([x,Y-ph/2,1.6+k*2],[x,Y-ph/2+(k+1)*(ph+4),2.4+k*2],[x,Y-ph/2-(k+1)*(ph+4),2.4+k*2])}
+ C.sort((p,q)=>p[2]-q[2]);
+ let best=null,bs=1e18;for(let i=0;i<C.length;i++){const [x,y]=C[i];const out=x<L-.5||x+pw>R+.5||y<TOP-.5||y+ph>BOT+.5,b={x,y,w:pw,h:ph};let u=0,w=0;for(const r of UR)u+=ov(b,r);for(const r of WARNR)w+=ov(b,{x:r.x-2,y:r.y-2,w:r.w+4,h:r.h+4});
+  if(!out&&!u&&!w)return [x,y,0];const sc=(out?1e9:0)+w*50+u+C[i][2];if(sc<bs){bs=sc;best=[clamp(x,L,Math.max(L,R-pw)),clamp(y,TOP,Math.max(TOP,BOT-ph)),u>0?1:0]}}
+ if(best&&best[2]===0){const b={x:best[0],y:best[1],w:pw,h:ph};best[2]=UR.some(r=>ov(b,r)>0)?1:0}return best}
 let WARNR=[];function drawWarn(t){const slots={},WIN=5;WARNR=[];for(const w of G.q){if(w.left!==w.n)continue;const lead=w.t-G.t;if(lead>WIN||lead<-.05)continue;const sp=G.spawns[w.sp%G.spawns.length],key=sp[0]+','+sp[1],k=slots[key]=(slots[key]||0),T0=ET[w.type];slots[key]++;
  const fs=Math.round(clamp(T*.26,11,15)),ic=Math.round(fs*1.9),pad=5,tr=w.first?TRAIT(T0):'';cx.font=`800 ${fs}px sans-serif`;const s1=T0.n+' ×'+w.n,w1=cx.measureText(s1).width;cx.font=`700 ${Math.round(fs*.82)}px sans-serif`;const w2=tr?cx.measureText((T0.boss?'':'新：')+tr).width:0;
- const pw=Math.ceil(ic+pad*3+Math.max(w1,w2)),ph=ic+pad*2,X=OX+(sp[0]+.5)*T,Y=OY+(sp[1]+.5)*T;let px=clamp(X-ic/2-pad,4,VW-pw-4),py=Y-T*.5-6-ph-k*(ph+4);if(py<50)py=Y+T*.5+6+k*(ph+4);WARNR.push({x:px,y:py,w:pw,h:ph});
- const boss=!!T0.boss,col=boss?'#ff6a6a':'#ebc77f',a=.75+.25*Math.sin(t*6);cx.save();const fade=(G.drag||G.pick)?.4:1;cx.globalAlpha=fade*(lead>WIN-.3?(WIN-lead)/.3:1);rr(px,py,pw,ph,ph/2);cx.fillStyle=boss?'rgba(60,6,14,.9)':'rgba(10,8,24,.86)';cx.fill();cx.lineWidth=2;cx.strokeStyle=col;cx.globalAlpha*=a;cx.stroke();cx.globalAlpha=fade*(lead>WIN-.3?(WIN-lead)/.3:1);
+ const pw=Math.ceil(ic+pad*3+Math.max(w1,w2)),ph=ic+pad*2,X=OX+(sp[0]+.5)*T,Y=OY+(sp[1]+.5)*T;const [px,py,uov]=warnPlace(X,Y,pw,ph);WARNR.push({x:px,y:py,w:pw,h:ph,uov});
+ const boss=!!T0.boss,col=boss?'#ff6a6a':'#ebc77f',a=.75+.25*Math.sin(t*6);cx.save();const fade=((G.drag||G.pick)?.4:1)*(uov?.55:1);cx.globalAlpha=fade*(lead>WIN-.3?(WIN-lead)/.3:1);rr(px,py,pw,ph,ph/2);cx.fillStyle=boss?'rgba(60,6,14,.9)':'rgba(10,8,24,.86)';cx.fill();cx.lineWidth=2;cx.strokeStyle=col;cx.globalAlpha*=a;cx.stroke();cx.globalAlpha=fade*(lead>WIN-.3?(WIN-lead)/.3:1);
  // 连接线：徽章 → 入口
- cx.strokeStyle=col;cx.lineWidth=1.5;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(px+pad+ic/2,py<Y?py+ph:py);cx.lineTo(X,py<Y?Y-T*.3:Y+T*.3);cx.stroke();cx.setLineDash([]);
+ cx.strokeStyle=col;cx.lineWidth=1.5;cx.setLineDash([3,3]);{const qx=clamp(X,px,px+pw),qy=clamp(Y,py,py+ph),dd=Math.hypot(X-qx,Y-qy);if(dd>T*.35){cx.beginPath();cx.moveTo(qx,qy);cx.lineTo(X+(qx-X)/dd*T*.3,Y+(qy-Y)/dd*T*.3);cx.stroke()}}cx.setLineDash([]);
  const icx=px+pad+ic/2,icy=py+ph/2,im=img(AS.enemy[T0.art]);cx.fillStyle='rgba(255,255,255,.08)';cx.beginPath();cx.arc(icx,icy,ic/2,0,7);cx.fill();if(im.complete)cx.drawImage(im,icx-ic*.62,icy-ic*.62,ic*1.24,ic*1.24);
  cx.strokeStyle='rgba(255,255,255,.18)';cx.lineWidth=3;cx.beginPath();cx.arc(icx,icy,ic/2+1,0,7);cx.stroke();cx.strokeStyle=col;cx.beginPath();cx.arc(icx,icy,ic/2+1,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(lead/WIN,0,1));cx.stroke();
  cx.textAlign='left';cx.textBaseline='middle';const tx=px+ic+pad*2;cx.font=`800 ${fs}px sans-serif`;cx.fillStyle='#f3ead8';cx.fillText(s1,tx,tr?py+pad+fs*.55:icy);
