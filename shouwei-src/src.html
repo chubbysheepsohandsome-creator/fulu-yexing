@@ -389,6 +389,27 @@ function tileAt(x,y){const c=Math.floor((x-OX)/T),r=Math.floor((y-OY)/T);return 
 function canPlace(id,c,r){const h=HC[id],ch=G.map[r][c];if(G.units.some(u=>u.c===c&&u.r===r))return false;return CLS[h.cls].ground?ch==='.':ch==='#'}
 // 手指会挡住目标格：落点吸附到手指附近（0.8 格内）最近的可部署格
 function snapTile(id,x,y){const t=tileAt(x,y);if(t&&canPlace(id,t[0],t[1]))return t;let best=null,bd=T*.8;const R=G.map.length,C=G.map[0].length;for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(!canPlace(id,c,r))continue;const d=Math.hypot(OX+(c+.5)*T-x,OY+(r+.5)*T-y);if(d<bd){bd=d;best=[c,r]}}return best}
+// 部署推荐：拖卡/点选时按“覆盖妖物路线多少”给每个可部署格打分，最好的 3 格标「荐」；拖到格上显示覆盖了几格路线 / 可治疗几人
+function routeW(){if(G._rw)return G._rw;const m={};for(const sp of G.spawns){const seen={};for(const [c,r] of routeOf(sp)){const k=c+','+r;if(seen[k])continue;seen[k]=1;m[k]=(m[k]||0)+1}}return G._rw=m}
+function recCov(id,c,r){const cl=CLS[HC[id].cls],W=routeW();if(cl.heal){let n=0;for(const u of G.units)if(Math.hypot(u.c-c,u.r-r)<=cl.range)n++;return n}let n=0;for(const k in W){const i=k.indexOf(','),a=+k.slice(0,i),b=+k.slice(i+1);if(Math.hypot(a-c,b-r)<=cl.range)n++}return n}
+function recScore(id,c,r){const cl=CLS[HC[id].cls],W=routeW(),k0=c+','+r;let s=0;
+ if(cl.ground){const w=W[k0]||0;if(!w)return 0;s=w*6;for(const sp of G.spawns){const rt=routeOf(sp),i=rt.findIndex(([a,b])=>a===c&&b===r);if(i>=0){const f=i/Math.max(1,rt.length-1);s-=Math.abs(f-.5)*5;if(f<.12||f>.93)s-=4}}
+  for(const u of G.units){if(!u.cls.ground&&Math.hypot(u.c-c,u.r-r)<=u.cls.range)s+=2;if(u.cls.ground&&Math.hypot(u.c-c,u.r-r)<1.5)s-=3}return s}
+ for(const k in W){const i=k.indexOf(','),a=+k.slice(0,i),b=+k.slice(i+1),d=Math.hypot(a-c,b-r);if(d<=cl.range){s+=1+(W[k]-1)*.5;if(G.units.some(u=>u.cls.ground&&Math.abs(u.c-a)+Math.abs(u.r-b)<=1))s+=1.5}}
+ if(cl.heal){let h=0;for(const u of G.units)if(Math.hypot(u.c-c,u.r-r)<=cl.range)h+=u.cls.ground?2:1;s=h*4+s*.3}return s}
+function recTiles(id){const key=id+'|'+G.units.map(u=>u.c+','+u.r).join(';');if(G._rec&&G._rec.key===key)return G._rec;const R=G.map.length,C=G.map[0].length,all=[];let mx=0;
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(canPlace(id,c,r)){const s=recScore(id,c,r);all.push([c,r,s]);if(s>mx)mx=s}
+ const top=[];if(mx>0)for(const t of all.slice().sort((a,b)=>b[2]-a[2]||a[1]-b[1]||a[0]-b[0])){if(top.length>=3||t[2]<mx*.6)break;if(top.some(q=>Math.hypot(q[0]-t[0],q[1]-t[1])<2))continue;top.push(t)}
+ return G._rec={key,all,top,mx}}
+function drawRec(t){const PD=G.drag||G.pick;if(!PD)return;const RC=recTiles(PD.id),B=[[],[],[]],mx=RC.mx||1;
+ for(const [c,r,s] of RC.all)B[s>=mx*.75&&RC.mx>0?2:s>=mx*.4&&RC.mx>0?1:0].push(c,r);
+ const A=[.13,.2,.3],k=.04*Math.sin(t*2.4);for(let b=0;b<3;b++){const L=B[b];if(!L.length)continue;cx.fillStyle=`rgba(124,240,180,${A[b]+k})`;cx.beginPath();for(let i=0;i<L.length;i+=2)cx.rect(OX+L[i]*T+3,OY+L[i+1]*T+3,T-6,T-6);cx.fill()}
+ if(G.tut||!RC.top.length)return;const rb=Math.max(8,T*.17),fs=Math.max(10,T*.22);cx.fillStyle='rgba(120,78,12,.95)';cx.strokeStyle='#ffd77a';cx.lineWidth=1.5;cx.beginPath();
+ for(const [c,r] of RC.top){const X=OX+(c+1)*T-rb-3,Y=OY+r*T+rb+3;cx.moveTo(X+rb,Y);cx.arc(X,Y,rb,0,7)}cx.fill();cx.stroke();
+ cx.fillStyle='#fff3cf';cx.font=`900 ${fs}px -apple-system,"PingFang SC",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';for(const [c,r] of RC.top)cx.fillText('荐',OX+(c+1)*T-rb-3,OY+r*T+rb+3.5);cx.textBaseline='alphabetic'}
+function recInfo(D){if(!D||!D.moved||!D.snap)return null;const [c,r]=D.snap,cl=CLS[HC[D.id].cls],rec=!G.tut&&recTiles(D.id).top.some(q=>q[0]===c&&q[1]===r);
+ const tx=cl.heal?'可治疗 '+recCov(D.id,c,r)+' 人':cl.ground?'阻挡 '+cl.block+(routeW()[c+','+r]>1?' · 交汇':''):'覆盖 '+recCov(D.id,c,r)+' 格';return {tx,rec}}
+function drawRecCov(){const D=G.drag;if(!D||!D.moved||!D.snap)return;const [c,r]=D.snap,cl=CLS[HC[D.id].cls];if(cl.ground||cl.heal)return;const W=routeW();cx.fillStyle='rgba(255,196,92,.2)';cx.beginPath();for(const k in W){const i=k.indexOf(','),a=+k.slice(0,i),b=+k.slice(i+1);if(Math.hypot(a-c,b-r)<=cl.range)cx.rect(OX+a*T+1,OY+b*T+1,T-2,T-2)}cx.fill()}
 addEventListener('pointermove',e=>{if(G&&G.drag){const q=LP(e);G.drag.x=q[0];G.drag.y=q[1];if(Math.hypot(q[0]-G.drag.sx,q[1]-G.drag.sy)>14)G.drag.moved=true}},{passive:true});
 // iOS 可能中途取消触摸（系统手势/长按菜单）：取消时退化成“点选”，不会卡住
 addEventListener('pointercancel',()=>{if(!G||!G.drag)return;const d=G.drag;G.drag=null;G.pick={id:d.id};toast('已选中角色：点地图上发光的格子部署');renderBar()});
@@ -628,8 +649,8 @@ let DRAGR=null;function drawDragGhost(){const D=G.drag,h=HC[D.id];DRAGR=null;if(
  const s=D.snap,ht=tileAt(D.x,D.y),gr=CLS[h.cls].ground;
  if(s){cx.save();cx.strokeStyle='rgba(124,240,180,.75)';cx.lineWidth=2;cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(gx,gy);cx.lineTo(OX+(s[0]+.5)*T,OY+(s[1]+.5)*T);cx.stroke();cx.restore()}
  ghostTok(h,gx,gy,r,.95);
- const msg=s?'部署 · '+CLS[h.cls].n:ht?(gr?'剑客/守御需放地面':'此职业需放高台'):'松手取消',col=s?'#7cf0b4':ht?'#f87171':'#cbbfa8',fs=Math.round(clamp(T*.26,12,15));
- cx.save();cx.font=`800 ${fs}px -apple-system,'PingFang SC',sans-serif`;const w=cx.measureText(msg).width+fs*1.2,hh=fs*1.7;let x=clamp(gx-w/2,4,VW-w-4),y=gy-r-hh-4;if(y<TOP)y=gy+r+4;if(y+hh>VH-2)y=VH-hh-2;DRAGR={x,y,w,h:hh,gx,gy,r,msg};
+ const RI=s&&recInfo(D),msg=s?'部署 · '+CLS[h.cls].n+(RI?' · '+RI.tx+(RI.rec?' · 荐':''):''):ht?(gr?'剑客/守御需放地面':'此职业需放高台'):'松手取消',col=s?(RI&&RI.rec?'#ffd77a':'#7cf0b4'):ht?'#f87171':'#cbbfa8',fs=Math.round(clamp(T*.26,12,15));
+ cx.save();cx.font=`800 ${fs}px -apple-system,'PingFang SC',sans-serif`;const w=cx.measureText(msg).width+fs*1.2,hh=fs*1.7;let x=clamp(gx-w/2,4,VW-w-4),y=gy-r-hh-4;if(y<TOP)y=gy+r+4;if(y+hh>VH-2)y=VH-hh-2;DRAGR={x,y,w,h:hh,gx,gy,r,msg,rec:!!(RI&&RI.rec)};
  rr(x,y,w,hh,hh/2);cx.fillStyle='rgba(10,12,26,.9)';cx.fill();cx.lineWidth=2;cx.strokeStyle=col;cx.stroke();cx.fillStyle=col;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(msg,x+w/2,y+hh/2+1);cx.restore()}
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 // 预警徽章摆放：依次试入口上方（逐层叠放）、下方、左、右，选第一个不压已部署角色、不压其它徽章、不进 HUD、不出地图的位置；实在放不下就选遮挡最少的并变半透明
@@ -763,7 +784,7 @@ function draw(){cx.clearRect(0,0,VW,VH);if(!G)return;const R=G.map.length,C=G.ma
  cx.lineWidth=Math.max(2,T*.06);for(let b=0;b<6;b++){const A=AB[b];if(!A.length)continue;cx.strokeStyle=`rgba(255,220,160,${.08+.16*(b+.5)/6})`;cx.beginPath();for(let i=0;i<A.length;i+=3){const X=A[i],Y=A[i+1],co=Math.cos(A[i+2]),si=Math.sin(A[i+2]),P=(px,py)=>[X+(px*co-py*si)*T,Y+(px*si+py*co)*T];const a=P(-.12,-.14),m=P(.08,0),e=P(-.12,.14);cx.moveTo(a[0],a[1]);cx.lineTo(m[0],m[1]);cx.lineTo(e[0],e[1])}cx.stroke()}
  drawRoutes(t);
  // 放置提示
- if(G.drag||G.pick){const PD=G.drag||G.pick;for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(canPlace(PD.id,c,r)){cx.fillStyle=`rgba(124,240,180,${.16+.08*Math.sin(t*5)})`;cx.fillRect(OX+c*T+3,OY+r*T+3,T-6,T-6)}if(G.drag&&G.drag.moved){const D=G.drag,s=snapTile(D.id,D.x,D.y),ht=tileAt(D.x,D.y);D.snap=s;
+ if(G.drag||G.pick){drawRec(t);drawRecCov();if(G.drag&&G.drag.moved){const D=G.drag,s=snapTile(D.id,D.x,D.y),ht=tileAt(D.x,D.y);D.snap=s;
   if(s){const X=OX+(s[0]+.5)*T,Y=OY+(s[1]+.5)*T,lift=G.map[s[1]][s[0]]==='#'?T*.14:0,rg=CLS[HC[D.id].cls].range;cx.fillStyle='rgba(124,240,180,.12)';cx.strokeStyle='rgba(124,240,180,.8)';cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,rg*T,0,7);cx.fill();cx.stroke();
    cx.strokeStyle='#7cf0b4';cx.lineWidth=3;cx.strokeRect(OX+s[0]*T+2,OY+s[1]*T+2-lift,T-4,T-4);ghostTok(HC[D.id],X,Y-lift,T*.42,.8)}
   else if(ht){const x=OX+ht[0]*T,y=OY+ht[1]*T;cx.fillStyle='rgba(248,113,113,.22)';cx.fillRect(x+2,y+2,T-4,T-4);cx.strokeStyle='rgba(248,113,113,.9)';cx.lineWidth=2;cx.strokeRect(x+2,y+2,T-4,T-4);cx.beginPath();cx.moveTo(x+T*.3,y+T*.3);cx.lineTo(x+T*.7,y+T*.7);cx.moveTo(x+T*.7,y+T*.3);cx.lineTo(x+T*.3,y+T*.7);cx.lineWidth=3;cx.stroke()}}}
@@ -819,6 +840,6 @@ let last=performance.now(),barT=0;let lastDraw=0,homeClr=0,lastSig=0;function st
  if(!G){if(!homeClr){draw();homeClr=1}}else{homeClr=0;const sg=G.paused||G.over?stSig():0;if(!(G.paused||G.over)||DIRTY||sg!==lastSig||n-lastDraw>200){draw();lastDraw=n;DIRTY=0;lastSig=sg}}barT-=dt;if(G&&barT<=0){barT=.3;renderBar();refreshE();refreshU()}if(G&&G.tut)tutTick(n);requestAnimationFrame(loop)}
 resize();home();requestAnimationFrame(loop);
 for(const ev of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend'])addEventListener(ev,()=>{DIRTY=1},{passive:true,capture:true});
-window.__TD={eAtkOff,uHitOff,hpTrail,hpBar,uBar,uLow,renderBar,get tut(){return G&&G.tut?{s:G.tut.s,hold:G.tut.hold,gid:G.tut.gid,hid:G.tut.hid,g:G.tut.g,h:G.tut.h}:null},get layer(){return LAY},get G(){return G},get master(){return MG},get ac(){return AC},get selE(){return G&&G.selE},get slow(){return {s:SLS,on:SLUI===1,want:slowWant()}},eScreen,showE,ET,uScreen,showUnitPanel,dmgU,home(){home()},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},get routes(){return ROUTER},routeOf,SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace,autoSquad,sqCheck,hurt,spawnE};
+window.__TD={recTiles,recCov,routeW,eAtkOff,uHitOff,hpTrail,hpBar,uBar,uLow,renderBar,get tut(){return G&&G.tut?{s:G.tut.s,hold:G.tut.hold,gid:G.tut.gid,hid:G.tut.hid,g:G.tut.g,h:G.tut.h}:null},get layer(){return LAY},get G(){return G},get master(){return MG},get ac(){return AC},get selE(){return G&&G.selE},get slow(){return {s:SLS,on:SLUI===1,want:slowWant()}},eScreen,showE,ET,uScreen,showUnitPanel,dmgU,home(){home()},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},get routes(){return ROUTER},routeOf,SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace,autoSquad,sqCheck,hurt,spawnE};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
