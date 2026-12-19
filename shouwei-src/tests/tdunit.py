@@ -23,7 +23,7 @@ async def main():
       await pg.goto(os.environ.get('TD','file://'+os.path.abspath('dist/index.html')));await pg.wait_for_timeout(1200)
       pos=await pg.evaluate("""(()=>{const S=__TD.SV;for(const id of ['shuo','shan','yan','ling','qing','jinyuan'])S.owned[id]=S.owned[id]||{lv:1,pot:0};S.squad=['shuo','shan','yan','ling','qing','jinyuan'];S.auto=false;__TD.startStage(3);const G=__TD.G;G.paused=true;G.dp=99;
         let a=null,g=null;for(let r=0;r<G.map.length;r++)for(let c=0;c<G.map[0].length;c++){if(!a&&__TD.canPlace('yan',c,r)&&c>1)a=[c,r];if(!g&&__TD.canPlace('shuo',c,r)&&c>2)g=[c,r]}
-        __TD.deploy('yan',a[0],a[1]);__TD.deploy('shuo',g[0],g[1]);return {a:__TD.tileCenter(a[0],a[1]),g:__TD.tileCenter(g[0],g[1])}})()""")
+        __TD.deploy('yan',a[0],a[1]);__TD.deploy('shuo',g[0],g[1]);G.units.forEach(u=>u.uw=0);return {a:__TD.tileCenter(a[0],a[1]),g:__TD.tileCenter(g[0],g[1])}})()""")
       await pg.wait_for_timeout(600)
       tap=lambda x,y: pg.touchscreen.tap(x,y)
       cardc=lambda id: pg.evaluate(f"(()=>{{const R=document.querySelector('.dc[data-id={id}]').getBoundingClientRect();return [R.left+R.width/2,R.top+R.height/2]}})()")
