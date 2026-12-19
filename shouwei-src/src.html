@@ -170,6 +170,13 @@ body.side #bar{left:auto;top:46px;bottom:4px;width:146px;flex-wrap:wrap;align-co
 #brf .bt{background:rgba(122,184,255,.08);border:1px solid rgba(122,184,255,.3);border-radius:10px;padding:3px 9px}#brf .bt p{margin:2px 0;font-size:12px;line-height:1.4;color:#d8e6ff}#brf .bt p.w{color:#ffd9a0}
 #brf .bb{display:flex;gap:8px;justify-content:center;align-items:center}#brf .bb .btn{min-height:46px;min-width:110px;flex:0 1 170px;font-size:15px}#brf .bb .sq{display:flex;gap:2px;margin-right:auto;min-width:0;overflow:hidden}#brf .bb .sq img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid rgba(235,199,127,.35);flex:none}
 #brf.cmp .bc{padding:7px 12px;gap:5px}#brf.cmp .be img{width:26px;height:26px}#brf.cmp .be{padding:2px 6px}#brf.cmp .bh h2{font-size:17px}#brf.cmp .bt p{font-size:11.5px;margin:1px 0}
+#rsm{position:fixed;inset:0;z-index:30;background:rgba(5,6,16,.72);display:flex;align-items:center;justify-content:center;padding:max(8px,var(--st)) max(12px,var(--sr)) max(8px,var(--sb)) max(12px,var(--sl));box-sizing:border-box;touch-action:none}
+#rsm .bc{width:min(460px,100%);max-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,rgba(22,26,48,.97),rgba(10,12,26,.97));border:1px solid rgba(122,184,255,.55);border-radius:16px;padding:12px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6);overflow:hidden}
+#rsm h2{margin:0;font-size:18px;letter-spacing:2px;color:#8fd3ff;white-space:nowrap}#rsm h2 small{margin-left:8px;font-size:12px;letter-spacing:0;color:#a99c86}
+#rsm .bf{display:flex;gap:5px;flex-wrap:wrap}#rsm .bf span{font-size:12.5px;padding:2px 9px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);white-space:nowrap}#rsm .bf b{color:#ffd77a}
+#rsm .sq{display:flex;gap:4px;min-height:30px;align-items:center}#rsm .sq img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid rgba(235,199,127,.45);flex:none}#rsm .sq em{font-style:normal;font-size:12px;color:#a99c86}
+#rsm p{margin:0;font-size:12px;line-height:1.45;color:#c9d6ee}
+#rsm .bb{display:flex;gap:10px;justify-content:center}#rsm .bb .btn{min-height:46px;flex:1 1 0;max-width:190px;font-size:15px}
 #pm{position:fixed;inset:0;background:rgba(5,6,16,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:25}#pm h2{margin:0 0 6px;letter-spacing:8px;color:#ebc77f}#pm .btn{width:220px;padding:12px}
 #pm .vrow{display:flex;align-items:center;gap:6px;margin-top:4px}#pm .vrow span{display:flex;align-items:center;gap:4px;color:#d9ccb3;font-weight:700;font-size:14px;margin-right:4px}#pm .vrow .btn{width:auto;min-width:46px;min-height:44px;padding:6px 10px}
 .top .tr{display:flex;align-items:center;gap:8px}.btn.snd{display:flex;align-items:center;gap:3px;min-height:40px;min-width:56px;padding:6px 10px;border-radius:20px;font-size:13px}.btn.snd.off{color:#8d8678}
@@ -187,7 +194,7 @@ body.side #bar{left:auto;top:46px;bottom:4px;width:146px;flex-wrap:wrap;align-co
 <div id="hud" class="hide"><div style="display:flex;gap:6px"><span class="pill" id="hLife">❤ 10</span><span class="pill" id="hWP"><span id="hWave">妖 0/0</span><span class="prog"><b id="hProgT"></b><i id="hProg"></i></span><em id="hPct"></em></span><span class="pill" id="hDP">符力 0</span></div><div id="hudR"><button class="btn g hide" id="bTut">跳过引导</button><button class="btn g" id="bAuto">自动技能</button><button class="btn g" id="bSpd">1×</button><button class="btn g" id="bPause">暂停</button></div></div>
 <div id="bar" class="hide"></div>
 <div id="upanel" class="hide"></div><div id="epanel" class="hide"></div>
-<div id="res" class="hide"></div><div id="brf" class="hide"></div>
+<div id="res" class="hide"></div><div id="rsm" class="hide"></div><div id="brf" class="hide"></div>
 <div id="pm" class="hide"><h2>暂停</h2><button class="btn" id="pmGo">继续战斗</button><button class="btn g" id="pmRe">重新开始</button><button class="btn g" id="pmQuit">放弃，返回主页</button><div class="vrow" id="pmVol"></div><div class="vrow" id="pmSlow"></div></div>
 <div id="hs" class="hide"></div>
 <div id="pull" class="hide"></div>
@@ -370,7 +377,7 @@ const cv=$('cv'),cx=cv.getContext('2d');let G=null,VW=0,VH=0,T=48,OX=0,OY=0,DPR=
 function resize(){fitApp();const d=DPR=Math.min(2.5,devicePixelRatio||1);DIRTY=1;LAY=null;VW=ROT?innerHeight:innerWidth;VH=ROT?innerWidth:innerHeight;cv.width=VW*d;cv.height=VH*d;cx.setTransform(d,0,0,d,0,0);BG=null;for(const k in TILE)delete TILE[k];if(G)layout()}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));
 function layout(){const R=G.map.length,C=G.map[0].length;const side=VH<520&&VW>VH*1.3;document.body.classList.toggle('side',side);const SW=side?Math.ceil(Math.min(SV.squad.length,2)*70+16):0,BOT=side?10:96;T=Math.floor(Math.min((VW-24-SW)/C,(VH-48-BOT)/R));OX=Math.round((VW-SW-T*C)/2);OY=Math.round(48+Math.max(0,(VH-48-BOT-T*R)/2))}
-function startStage(id){$('upanel').classList.add('hide');home._sc=0;tutOff();hideBrief();$('epanel').classList.add('hide');const st=STAGES[id];ac();G={st,map:st.map,units:[],en:[],fx:[],shots:[],dp:18,life:st.life,leak:0,leakAt:-1e9,t:0,q:st.waves.map(w=>({...w,left:w.n,next:w.t})),total:st.waves.reduce((a,w)=>a+w.n,0),killed:0,speed:1,paused:false,over:false,cd:{},drag:null,stat:{},leakT:{},blkDep:0};
+function startStage(id){clearLive();$('rsm').classList.add('hide');$('upanel').classList.add('hide');home._sc=0;tutOff();hideBrief();$('epanel').classList.add('hide');const st=STAGES[id];ac();G={st,map:st.map,units:[],en:[],fx:[],shots:[],dp:18,life:st.life,leak:0,leakAt:-1e9,t:0,q:st.waves.map(w=>({...w,left:w.n,next:w.t})),total:st.waves.reduce((a,w)=>a+w.n,0),killed:0,speed:1,paused:false,over:false,cd:{},drag:null,stat:{},leakT:{},blkDep:0};
  const R=st.map.length,C=st.map[0].length;G.spawns=[];G.exits=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=st.map[r][c];if(ch==='E')G.spawns.push([c,r]);if(ch==='S')G.exits.push([c,r])}
  G.q.forEach(w=>w.first=!G.q.some(o=>o.type===w.type&&(o.t<w.t||(o.t===w.t&&o!==w&&G.q.indexOf(o)<G.q.indexOf(w)))));G.flow=G.exits.map(()=>null);computeFlow();G.spawns=G.spawns.filter(([c,r])=>G.dist[r][c]<1e8);if(!G.spawns.length)G.spawns=[[0,1]];G.speed=SV.spd||1;SLS=0;SLUI=0;spdUI();$('bAuto').classList.toggle('on',!!SV.auto);G.paused=false;$('pm').classList.add('hide');$('upanel').classList.add('hide');layout();buildBar();$('home').classList.add('hide');$('hud').classList.remove('hide');$('bar').classList.remove('hide');renderBar()}
 const walk=(c,r)=>{const ch=G.map[r]&&G.map[r][c];return ch==='.'||ch==='E'||ch==='S'};
@@ -573,7 +580,7 @@ function resTips(win){const tips=[],lt=G.leakT||{},fl=Object.keys(lt).filter(k=>
  if(!win&&up)tips.push('星砂够把 '+HC[up].name+' 升到 Lv.'+(SV.owned[up].lv+1)+'，升级后生命和攻击都会提高。');
  if(!SV.auto)tips.push('右上「自动技能」可在技能蓄满时自动释放。');
  tips.push('看妖潮预警的路线光带，提前把角色放在妖物要走的路上。');return {tips:tips.slice(0,win?1:2),up}}
-function end(win){if(G.tut)tutDone();G.over=true;$('pm').classList.add('hide');$('upanel').classList.add('hide');hideE();const st=G.st;let stars=0,gain=0,base=0,bonus=0;const prev=SV.stars[st.id]||0;if(win){stars=G.leak===0?3:G.leak<=2?2:1;base=Math.round(st.reward*(prev?.35:1));bonus=stars>prev?(stars-prev)*120:0;gain=base+bonus;SV.stars[st.id]=Math.max(prev,stars);SV.sand+=gain;save()}
+function end(win){clearLive();if(G.tut)tutDone();G.over=true;$('pm').classList.add('hide');$('upanel').classList.add('hide');hideE();const st=G.st;let stars=0,gain=0,base=0,bonus=0;const prev=SV.stars[st.id]||0;if(win){stars=G.leak===0?3:G.leak<=2?2:1;base=Math.round(st.reward*(prev?.35:1));bonus=stars>prev?(stars-prev)*120:0;gain=base+bonus;SV.stars[st.id]=Math.max(prev,stars);SV.sand+=gain;save()}
  const rows=Object.keys(G.stat).map(id=>{const q=G.stat[id],h=HC[id];return {id,h,q,sc:q.dmg+q.heal*1.2+q.tank*.5}}).sort((a,b)=>b.sc-a.sc),mx=Math.max(1,...rows.map(r=>r.sc)),shown=rows.slice(0,5);
  const line=r=>{const q=r.q,c=r.h.cls,p=[];if(q.dmg>=1||(c!=='medic'&&c!=='guard'))p.push('伤害 '+fmtN(q.dmg));if(c==='medic'||q.heal>=1)p.push('治疗 '+fmtN(q.heal));if(c==='guard'||c==='sword')p.push('承伤 '+fmtN(q.tank));if(q.kill)p.push('击败 '+q.kill);return p.slice(0,3).join(' · ')};
  const T0=Math.round(G.t),tm=Math.floor(T0/60)+':'+String(T0%60).padStart(2,'0');const {tips,up}=resTips(win);
@@ -590,7 +597,7 @@ function end(win){if(G.tut)tutDone();G.over=true;$('pm').classList.add('hide');$
  const go=n=>{r.classList.add('hide');startStage(n)};$('rA').onclick=()=>go(win&&STAGES[st.id+1]?st.id+1:st.id);if($('rC'))$('rC').onclick=()=>go(st.id);if($('rU'))$('rU').onclick=()=>{r.classList.add('hide');tab='roster';sel=up;home()};$('rB').onclick=()=>{r.classList.add('hide');home()}}
 $('bSpd').onclick=()=>{if(!G)return;G.speed=G.speed>=3?1:G.speed+1;SV.spd=G.speed;save();spdUI();if(SLUI===1)toast('速度 '+G.speed+'×（部署慢放结束后生效）')};$('bAuto').onclick=()=>{SV.auto=!SV.auto;save();$('bAuto').classList.toggle('on',!!SV.auto);toast(SV.auto?'自动释放技能：开':'自动释放技能：关')};
 $('tutH').firstChild.innerHTML=TUTSVG;$('bTut').onclick=()=>{if(!G||!G.tut)return;tutDone();toast('已跳过引导')};
-$('bPause').onclick=()=>{if(!G||G.over)return;G.paused=true;volUI();slowUI();$('pm').classList.remove('hide')};$('pmGo').onclick=()=>{G.paused=false;$('pm').classList.add('hide')};$('pmRe').onclick=()=>{$('pm').classList.add('hide');startStage(G.st.id)};$('pmQuit').onclick=()=>{$('pm').classList.add('hide');G.over=true;home()};
+$('bPause').onclick=()=>{if(!G||G.over)return;G.paused=true;volUI();slowUI();$('pm').classList.remove('hide');saveLive()};$('pmGo').onclick=()=>{G.paused=false;$('pm').classList.add('hide');$('pm').querySelector('h2').textContent='暂停'};$('pmRe').onclick=()=>{$('pm').classList.add('hide');startStage(G.st.id)};$('pmQuit').onclick=()=>{$('pm').classList.add('hide');G.over=true;clearLive();home()};
 // ---------- 绘制 ----------
 // 妖物出手动作（只影响绘制）：被挡住的妖物在出手前 0.3 秒往后蓄力、略微胀大，出手瞬间朝角色扑一下；远程妖物开火时朝目标一顿
 function eAtkOff(e){if(e.frz>0)return [0,0,0];const u=e.blk&&!e.blk.dead?e.blk:e.atkA>0&&e.atkU&&!e.atkU.dead?e.atkU:null;if(!u)return [0,0,0];const dx=u.x-e.x,dy=u.y-e.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d;
@@ -704,6 +711,31 @@ let ROUTER=[];function drawRoutes(t){ROUTER=[];const act={},WIN=5,TAIL=2;for(con
 // 切到后台时让声音引擎休眠（省电），回来后第一次发声时自动唤醒
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&AC&&AC.state==='running')AC.suspend()});volUI();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&!G.paused&&!$('hud').classList.contains('hide')){G.paused=true;G.drag=null;G.pick=null;volUI();slowUI();$('pm').classList.remove('hide');renderBar()}});
+// 战斗续玩：手机切到后台时系统常会回收页面，回来就只剩主页。战斗中每 2 秒、暂停时、切到后台/关闭页面时把战况存一份（不含飞行中的弹道和特效），
+// 下次打开先问要不要从离开时的战况继续；继续后停在暂停菜单，点「继续战斗」再开打。新手引导、战前情报、结算后都不存
+const LIVEK='fltd_live',LIVEV=1,LIVEMAX=864e5;let liveT=0;
+function liveOk(){return !!(G&&!G.over&&!G.tut&&!G.brief&&G.t>.5&&!$('hud').classList.contains('hide'))}
+function plainO(o,skip){const r={};for(const k in o){if(skip.includes(k))continue;const v=o[k];if(v==null||typeof v!=='object'){if(typeof v==='function'||(typeof v==='number'&&!isFinite(v)))continue;r[k]=v}else if(Array.isArray(v)&&v.every(x=>x==null||typeof x!=='object'))r[k]=v.slice()}return r}
+function liveSnap(){const U=G.units.filter(u=>!u.dead);return {v:LIVEV,at:Date.now(),sid:G.st.id,
+ g:{t:G.t,dp:G.dp,life:G.life,leak:G.leak,killed:G.killed,speed:G.speed,blkDep:G.blkDep,cd:G.cd,stat:G.stat,leakT:G.leakT},
+ q:G.q.map(w=>plainO(w,[])),u:U.map(u=>plainO(u,['h','cls','blocking'])),
+ e:G.en.filter(e=>!e.dead).map(e=>{const o=plainO(e,['T','blk','atkU']);o.bi=e.blk&&!e.blk.dead?U.indexOf(e.blk):-1;o.ai=e.atkU&&!e.atkU.dead?U.indexOf(e.atkU):-1;return o})}}
+function saveLive(){if(!liveOk())return;try{localStorage.setItem(LIVEK,JSON.stringify(liveSnap()))}catch(e){}}
+function clearLive(){liveT=0;try{localStorage.removeItem(LIVEK)}catch(e){}}
+function readLive(){try{const s=JSON.parse(localStorage.getItem(LIVEK)||'null');if(!s||s.v!==LIVEV||!(Date.now()-s.at<LIVEMAX)||!STAGES[s.sid]||(s.sid>0&&!SV.stars[s.sid-1])||!s.g||!(s.g.life>0)||!Array.isArray(s.u)||!Array.isArray(s.e)||!Array.isArray(s.q)||s.q.length!==STAGES[s.sid].waves.length)return null;
+ if(!s.u.every(u=>HC[u.id]&&SV.owned[u.id]&&SV.squad.includes(u.id))||!s.e.every(e=>ET[e.type]))return null;return s}catch(e){return null}}
+function restoreLive(s){startStage(s.sid);const g=s.g;Object.assign(G,{t:g.t,dp:g.dp,life:g.life,leak:g.leak,killed:g.killed,blkDep:g.blkDep||0,cd:g.cd||{},stat:g.stat||{},leakT:g.leakT||{},leakAt:-1e9});
+ G.speed=[1,2,3].includes(g.speed)?g.speed:G.speed;G.q=s.q;
+ G.units=s.u.map(o=>{const h=HC[o.id];return Object.assign(o,{h,cls:CLS[h.cls],blocking:[],dead:false,uw:0,eng:1})});
+ G.en=s.e.map(o=>{const bi=o.bi,ai=o.ai;delete o.bi;delete o.ai;o.T=ET[o.type];o.blk=bi>=0&&G.units[bi]||null;o.atkU=ai>=0&&G.units[ai]||null;return o});
+ G.paused=true;spdUI();buildBar();renderBar();volUI();slowUI();$('pm').classList.remove('hide');$('pm').querySelector('h2').textContent='已恢复 '+G.st.n;saveLive();DIRTY=1}
+function liveAsk(){const s=readLive();if(!s){clearLive();return false}const st=STAGES[s.sid],T0=Math.round(s.g.t),tm=Math.floor(T0/60)+':'+String(T0%60).padStart(2,'0'),tot=st.waves.reduce((a,w)=>a+w.n,0),m=$('rsm');
+ m.innerHTML=`<div class="bc"><h2>继续上次的战斗？<small>${CHAPT[st.ch]}</small></h2><div class="bf"><span>关卡 <b>${st.n}${st.boss?' 首领':''}</b></span><span>❤ <b>${s.g.life}</b>/${st.life}</span><span>妖 <b>${s.g.killed}</b>/${tot}</span><span>用时 <b>${tm}</b></span><span>漏怪 <b>${s.g.leak}</b></span></div>
+ <div class="sq">${s.u.length?s.u.map(u=>`<img src="${ART[u.id].tok}" alt="">`).join('')+`<em>已部署 ${s.u.length} 人</em>`:'<em>还没有部署角色</em>'}</div>
+ <p>上次战斗中途离开了（切换应用、来电或页面被系统回收）。可以从离开时的战况接着打，进去后先停在暂停菜单。</p>
+ <div class="bb"><button class="btn" id="rsGo">继续战斗</button><button class="btn g" id="rsNo">放弃这局</button></div></div>`;
+ m.classList.remove('hide');$('rsGo').onclick=()=>{m.classList.add('hide');const t=readLive();if(t)restoreLive(t);else{clearLive();toast('这局战况已失效')}};$('rsNo').onclick=()=>{m.classList.add('hide');clearLive();toast('已放弃上次的战斗')};return true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveLive()});addEventListener('pagehide',saveLive);
 // 静态地图层（背景 + 地块 + 路面阴影 + 高台）只在尺寸/关卡变化时按设备像素渲染一次，每帧一次贴图：更清晰、更省电
 let LAY=null,LAYK='',LAYOK=1;function mapLayer(){const k=[VW,VH,T,OX,OY,DPR,G.st.id,G.st.ch].join();if(LAY&&LAYK===k)return LAY;LAYOK=1;
  if(!LAY)LAY=document.createElement('canvas');LAY.width=VW*DPR;LAY.height=VH*DPR;const l=LAY.getContext('2d');l.setTransform(DPR,0,0,DPR,0,0);const R=G.map.length,C=G.map[0].length;
@@ -841,9 +873,9 @@ function slowRate(){const v=G.speed||1;return v+(SLOWR-v)*SLS}
 function spdUI(){const b=$('bSpd');if(!b)return;const on=!!(G&&SLUI===1);b.textContent=on?'慢放':(G?G.speed:SV.spd||1)+'×';b.classList.toggle('slow',on)}
 let last=performance.now(),barT=0;let lastDraw=0,homeClr=0,lastSig=0;function stSig(){let k=G.t*7+G.en.length*131+G.units.length*977+G.fx.length*17+(G.selE?3:0)+(G.selU?5:0)+(G.drag?11:0)+(G.pick?13:0);for(const e of G.en)k+=e.x*3.1+e.y*5.3+e.hp+(e.blk?1:0);for(const u of G.units)k+=u.hp+u.sp*2+u.c*7+u.r*11;return k}function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;slowTick(dt);if(G&&!G.paused&&!G.over)for(const u of G.units)if(u.uw>0)u.uw=Math.max(0,u.uw-dt);update(G?dt*slowRate()/(G.speed||1):dt);
  // 省电：主页不画战场；暂停/结算时每 0.2 秒才重画一次（触摸时立即重画）
- if(!G){if(!homeClr){draw();homeClr=1}}else{homeClr=0;const sg=G.paused||G.over?stSig():0;if(!(G.paused||G.over)||DIRTY||sg!==lastSig||n-lastDraw>200){draw();lastDraw=n;DIRTY=0;lastSig=sg}}barT-=dt;if(G&&barT<=0){barT=.3;renderBar();refreshE();refreshU()}if(G&&G.tut)tutTick(n);requestAnimationFrame(loop)}
-resize();home();requestAnimationFrame(loop);
+ if(!G){if(!homeClr){draw();homeClr=1}}else{homeClr=0;const sg=G.paused||G.over?stSig():0;if(!(G.paused||G.over)||DIRTY||sg!==lastSig||n-lastDraw>200){draw();lastDraw=n;DIRTY=0;lastSig=sg}}barT-=dt;if(G&&barT<=0){barT=.3;renderBar();refreshE();refreshU()}if(G&&G.tut)tutTick(n);if(G&&!G.over&&!G.paused){liveT+=dt;if(liveT>=2){liveT=0;saveLive()}}requestAnimationFrame(loop)}
+resize();home();liveAsk();requestAnimationFrame(loop);
 for(const ev of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend'])addEventListener(ev,()=>{DIRTY=1},{passive:true,capture:true});
-window.__TD={canUndo,undoU,get UNDO_S(){return UNDO_S},recTiles,recCov,routeW,eAtkOff,uHitOff,hpTrail,hpBar,uBar,uLow,renderBar,get tut(){return G&&G.tut?{s:G.tut.s,hold:G.tut.hold,gid:G.tut.gid,hid:G.tut.hid,g:G.tut.g,h:G.tut.h}:null},get layer(){return LAY},get G(){return G},get master(){return MG},get ac(){return AC},get selE(){return G&&G.selE},get slow(){return {s:SLS,on:SLUI===1,want:slowWant()}},eScreen,showE,ET,uScreen,showUnitPanel,dmgU,home(){home()},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},get routes(){return ROUTER},routeOf,SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace,autoSquad,sqCheck,hurt,spawnE};
+window.__TD={saveLive,readLive,restoreLive,liveAsk,clearLive,liveSnap,canUndo,undoU,get UNDO_S(){return UNDO_S},recTiles,recCov,routeW,eAtkOff,uHitOff,hpTrail,hpBar,uBar,uLow,renderBar,get tut(){return G&&G.tut?{s:G.tut.s,hold:G.tut.hold,gid:G.tut.gid,hid:G.tut.hid,g:G.tut.g,h:G.tut.h}:null},get layer(){return LAY},get G(){return G},get master(){return MG},get ac(){return AC},get selE(){return G&&G.selE},get slow(){return {s:SLS,on:SLUI===1,want:slowWant()}},eScreen,showE,ET,uScreen,showUnitPanel,dmgU,home(){home()},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},get routes(){return ROUTER},routeOf,SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace,autoSquad,sqCheck,hurt,spawnE};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
