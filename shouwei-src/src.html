@@ -48,7 +48,7 @@ h1{margin:0;font-size:24px;letter-spacing:4px;color:#ebc77f;text-shadow:0 0 18px
 #hs .sk{margin:0;font-size:12.5px;line-height:1.55;background:rgba(0,0,0,.22);border-left:3px solid #ebc77f;border-radius:4px;padding:4px 8px}#hs .sk b{color:#ffd77a}
 #hs .rl{margin:0;font-size:12px;color:#c9d6ea;line-height:1.4}
 #hs .q{margin:0;color:#a99c86;font-style:italic;font-size:12px}
-#hs .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:2px}#hs .act .btn{min-height:44px;padding:8px 14px}#hs .act small{color:#ebc77f;font-size:12px;white-space:nowrap}
+#hs .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:2px}#hs .act .btn{min-height:44px;padding:8px 14px}#hs .act small{color:#ebc77f;font-size:12px;white-space:nowrap}#hs .act .btn.m{background:linear-gradient(180deg,#f0cf86,#c58f45);box-shadow:0 0 0 1px rgba(255,230,170,.55) inset;white-space:nowrap}
 #home.wishT{display:flex;flex-direction:column}
 #home.sqT{display:flex;flex-direction:column;overflow:hidden}
 .sqw{display:flex;gap:12px;margin-top:8px;flex:1 1 auto;min-height:0}
@@ -227,6 +227,8 @@ const S0={sand:3200,owned:{yan:{lv:1,pot:0},qing:{lv:1,pot:0},shuo:{lv:1,pot:0}}
 let SV;try{SV=Object.assign({},S0,JSON.parse(localStorage.getItem('fltd_save')||'{}'))}catch(e){SV={...S0}}
 const save=()=>{try{localStorage.setItem('fltd_save',JSON.stringify(SV))}catch(e){}};
 const lvCost=lv=>Math.round(60*Math.pow(lv,1.35));
+// 连升：一次升到当前星砂够的最高等级（最多 10 级、不超过 Lv.40），省得在手机上连点十几下
+const LVMULTI=10;function lvMulti(lv,sand){let n=0,c=0;while(n<LVMULTI&&lv+n<40&&c+lvCost(lv+n)<=sand){c+=lvCost(lv+n);n++}return{n,c}}
 function heroStats(id){const h=HC[id],o=SV.owned[id]||{lv:1,pot:0},c=CLS[h.cls],k=(1+.035*(o.lv-1))*(1+.06*o.pot);return{hp:Math.round(h.hp*c.hpk*k*1.3),atk:Math.round(h.atk*c.atkk*k),def:h.cls==='guard'?60:h.cls==='sword'?30:10}}
 // ---------- 敌人（原创妖物）----------
 const ET={
@@ -326,14 +328,14 @@ const CLSTIP={sword:'定位：放在妖路上近战，可拦住 2 只妖物',gua
 function rosterIds(){return HEROES.map(h=>h.id).sort((a,b)=>(SV.owned[b]?1:0)-(SV.owned[a]?1:0)||HC[b].rar-HC[a].rar)}
 function statsAt(id,lv,pot){const h=HC[id],c=CLS[h.cls],k=(1+.035*(lv-1))*(1+.06*pot);return{hp:Math.round(h.hp*c.hpk*k*1.3),atk:Math.round(h.atk*c.atkk*k),def:h.cls==='guard'?60:h.cls==='sword'?30:10}}
 function heroSheet(pulse){const S=$('hs');if(tab!=='roster'||!sel||!HC[sel]){S.classList.add('hide');S.innerHTML='';return}
- const id=sel,h=HC[id],o=SV.owned[id],c=CLS[h.cls],e=EL[h.el],lv=o?o.lv:1,pot=o?o.pot:0,st=statsAt(id,lv,pot),nx=lv<40?statsAt(id,lv+1,pot):null,ids=rosterIds(),ix=ids.indexOf(id),cost=lvCost(lv),inSq=SV.squad.includes(id);
+ const id=sel,h=HC[id],o=SV.owned[id],c=CLS[h.cls],e=EL[h.el],lv=o?o.lv:1,pot=o?o.pot:0,st=statsAt(id,lv,pot),nx=lv<40?statsAt(id,lv+1,pot):null,ids=rosterIds(),ix=ids.indexOf(id),cost=lvCost(lv),mu=o?lvMulti(lv,SV.sand):{n:0,c:0},inSq=SV.squad.includes(id);
  const d=(k)=>o&&nx&&nx[k]>st[k]?`<i>+${nx[k]-st[k]}</i>`:'';
  S.innerHTML=`<div class="hcard r${h.rar} ${o?'':'lk'}"><div class="art"><img src="${ART[id].card}"><span class="rr">${'★'.repeat(h.rar)}</span><button class="nav pv" data-nv="-1" aria-label="上一位">‹</button><span class="pos">${ix+1} / ${ids.length}</span><button class="nav nx" data-nv="1" aria-label="下一位">›</button></div>
  <div class="inf"><h2>${h.full}<small>${o?'Lv.'+lv+(pot?' · 潜能 '+pot:''):''}</small></h2>
  <div class="tags">${o?'':'<span class="lkt">未获得</span>'}<span>${c.n}</span><span>${c.ground?'地面 · 阻挡 '+c.block:'高台'}</span><span style="color:${e.c}">${e.n}属性</span><span>部署 ${h.cost} 符力</span>${inSq?'<span style="color:#7cf0b4">编队中</span>':''}</div>
  <p class="rl">${CLSTIP[h.cls]||''}</p><div class="sg"><div data-k="hp">生命<b>${st.hp}${d('hp')}</b></div><div data-k="atk">攻击<b>${st.atk}${d('atk')}</b></div><div>防御<b>${st.def}</b></div><div>射程<b>${c.range} 格</b></div></div>
  <p class="sk"><b>技能 · ${h.ult}</b>：${h.ultDesc}</p><p class="q">「${h.quote}」</p>
- <div class="act">${o?`<button class="btn" id="lvUp" ${lv>=40||SV.sand<cost?'disabled':''}>${lv>=40?'已满级':'升级 Lv.'+(lv+1)+' · '+cost+'✦'}</button><button class="btn g" id="hsSq">${inSq?'移出编队':'加入编队'}</button><small>✦ ${SV.sand}${lv<40&&SV.sand<cost?' · 差 '+(cost-SV.sand):''}</small>`:`<button class="btn" id="hsWish">去祈愿</button><small>重复获得可提升潜能</small>`}</div></div>
+ <div class="act">${o?`<button class="btn" id="lvUp" ${lv>=40||SV.sand<cost?'disabled':''}>${lv>=40?'已满级':'升级 Lv.'+(lv+1)+' · '+cost+'✦'}</button>${mu.n>=2?`<button class="btn m" id="lvMax">连升至 Lv.${lv+mu.n} · ${mu.c}✦</button>`:''}<button class="btn g" id="hsSq">${inSq?'移出编队':'加入编队'}</button><small>✦ ${SV.sand}${lv<40&&SV.sand<cost?' · 差 '+(cost-SV.sand):''}</small>`:`<button class="btn" id="hsWish">去祈愿</button><small>重复获得可提升潜能</small>`}</div></div>
  <button class="x" id="hsX" aria-label="关闭">✕</button></div>`;
  S.classList.remove('hide');
  if(pulse)S.querySelectorAll('.sg [data-k]').forEach(x=>x.classList.add('up'));
@@ -342,6 +344,7 @@ function heroSheet(pulse){const S=$('hs');if(tab!=='roster'||!sel||!HC[sel]){S.c
  S.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>go(+b.dataset.nv));
  const cd=S.querySelector('.hcard');let sx=null,sy=0;cd.ontouchstart=ev=>{const t=ev.touches[0];sx=t.clientX;sy=t.clientY};cd.ontouchend=ev=>{if(sx===null)return;const t=ev.changedTouches[0];let dx=t.clientX-sx,dy=t.clientY-sy;if(ROT){const q=dx;dx=dy;dy=-q}sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)};
  if($('lvUp'))$('lvUp').onclick=()=>{const c2=lvCost(o.lv);if(o.lv>=40||SV.sand<c2)return;SV.sand-=c2;o.lv++;save();sfx('heal',.5,1.3,0);home();heroSheet(1)};
+ if($('lvMax'))$('lvMax').onclick=()=>{const m=lvMulti(o.lv,SV.sand);if(m.n<1)return;SV.sand-=m.c;o.lv+=m.n;save();sfx('heal',.55,1.5,0);home();heroSheet(1);toast(h.name+' 升到 Lv.'+o.lv+'（+'+m.n+' 级，花费 '+m.c+'✦）')};
  if($('hsSq'))$('hsSq').onclick=()=>{const i=SV.squad.indexOf(id);if(i>=0){if(SV.squad.length<=1){toast('编队至少要有 1 人');return}SV.squad.splice(i,1)}else{if(SV.squad.length>=8){toast('编队已满（8 人），先移出一位');return}SV.squad.push(id)}save();sfx('ok',.4);home()};
  if($('hsWish'))$('hsWish').onclick=()=>{sel=null;tab='wish';home()}}
 // ---------- 祈愿 ----------
@@ -880,6 +883,6 @@ let last=performance.now(),barT=0;let lastDraw=0,homeClr=0,lastSig=0;function st
  if(!G){if(!homeClr){draw();homeClr=1}}else{homeClr=0;const sg=G.paused||G.over?stSig():0;if(!(G.paused||G.over)||DIRTY||sg!==lastSig||n-lastDraw>200){draw();lastDraw=n;DIRTY=0;lastSig=sg}}barT-=dt;if(G&&barT<=0){barT=.3;renderBar();refreshE();refreshU()}if(G&&G.tut)tutTick(n);if(G&&!G.over&&!G.paused){liveT+=dt;if(liveT>=2){liveT=0;saveLive()}}requestAnimationFrame(loop)}
 resize();home();liveAsk();requestAnimationFrame(loop);
 for(const ev of ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend'])addEventListener(ev,()=>{DIRTY=1},{passive:true,capture:true});
-window.__TD={curStars,saveLive,readLive,restoreLive,liveAsk,clearLive,liveSnap,canUndo,undoU,get UNDO_S(){return UNDO_S},recTiles,recCov,routeW,eAtkOff,uHitOff,hpTrail,hpBar,uBar,uLow,renderBar,get tut(){return G&&G.tut?{s:G.tut.s,hold:G.tut.hold,gid:G.tut.gid,hid:G.tut.hid,g:G.tut.g,h:G.tut.h}:null},get layer(){return LAY},get G(){return G},get master(){return MG},get ac(){return AC},get selE(){return G&&G.selE},get slow(){return {s:SLS,on:SLUI===1,want:slowWant()}},eScreen,showE,ET,uScreen,showUnitPanel,dmgU,home(){home()},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},get routes(){return ROUTER},routeOf,SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace,autoSquad,sqCheck,hurt,spawnE};
+window.__TD={lvMulti,lvCost,curStars,saveLive,readLive,restoreLive,liveAsk,clearLive,liveSnap,canUndo,undoU,get UNDO_S(){return UNDO_S},recTiles,recCov,routeW,eAtkOff,uHitOff,hpTrail,hpBar,uBar,uLow,renderBar,get tut(){return G&&G.tut?{s:G.tut.s,hold:G.tut.hold,gid:G.tut.gid,hid:G.tut.hid,g:G.tut.g,h:G.tut.h}:null},get layer(){return LAY},get G(){return G},get master(){return MG},get ac(){return AC},get selE(){return G&&G.selE},get slow(){return {s:SLS,on:SLUI===1,want:slowWant()}},eScreen,showE,ET,uScreen,showUnitPanel,dmgU,home(){home()},get names(){return NAMES},get warns(){return WARNR},get map(){return {OX,OY,T,VW,VH,ROT}},tileCenter(c,r){const ax=OX+(c+.5)*T,ay=OY+(r+.5)*T;return ROT?[innerWidth-ay,ax]:[ax,ay]},toClient(ax,ay){return ROT?[innerWidth-ay,ax]:[ax,ay]},snapTile,get drag(){return DRAGR},get danger(){return DANGR},get routes(){return ROUTER},routeOf,SV,startStage,doPull,castSkill,deploy,update,STAGES,HC,canPlace,autoSquad,sqCheck,hurt,spawnE};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
