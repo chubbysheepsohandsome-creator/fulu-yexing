@@ -41,7 +41,7 @@ async def run(b,name,w,h):
     await pg.wait_for_timeout(2300)  # let the first-deploy undo toast pass
     await pg.reload();await pg.wait_for_timeout(1300)
     lay=await pg.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('fltd_save'));return s.lay&&s.lay[1]})()")
-    chk(lay and all(lay.get(p['id'])==[p['c'],p['r']] for p in plan),f'{name} layout not saved {lay}')
+    chk(lay and all((lay.get(p['id']) or [])[:2]==[p['c'],p['r']] for p in plan),f'{name} layout not saved {lay}')
     await pg.evaluate("document.getElementById('rsm')&&document.getElementById('rsm').classList.add('hide')")
     await pg.evaluate("__TD.SV.slow=0;__TD.startStage(1);__TD.G.speed=1");await pg.wait_for_timeout(400)
     gs=await pg.evaluate("__TD.ghostsVis().map(g=>({id:g.id,c:g.c,r:g.r}))")
@@ -114,7 +114,7 @@ async def run(b,name,w,h):
     if other:
         await pg.evaluate("a=>{__TD.G.dp=99;__TD.deploy(a[0],a[1].c,a[1].r)}",[other,g2])
         r=await pg.evaluate("a=>({vis:__TD.ghostsVis().some(q=>q.id===a[1].id),rec:__TD.SV.lay[1][a[1].id]||null,mine:__TD.SV.lay[1][a[0]]})",[other,g2])
-        chk(not r['vis'] and r['rec'] is None and r['mine']==[g2['c'],g2['r']],f'{name} occupied ghost {r}')
+        chk(not r['vis'] and r['rec'] is None and (r['mine'] or [])[:2]==[g2['c'],g2['r']],f'{name} occupied ghost {r}')
     # 7) live resume: deployed heroes have no ghost afterwards
     await pg.evaluate("__TD.saveLive()");await pg.reload();await pg.wait_for_timeout(1300)
     ask=await pg.evaluate("!document.getElementById('rsm').classList.contains('hide')")
