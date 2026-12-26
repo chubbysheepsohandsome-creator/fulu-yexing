@@ -67,7 +67,7 @@ async def run(b,name,w,h):
         if nu: await pg.evaluate("__TD.showUnitPanel(__TD.G.units[0])");chk(not await vis(),f'{tag} shown with the unit card open');await pg.evaluate("document.getElementById('upanel').classList.add('hide');__TD.G.selU=null")
         await pg.evaluate("()=>{__TD.spawnE('imp',0);const e=__TD.G.en[__TD.G.en.length-1];e.hp=e.maxHp=e.hpT=1e9}");chk(not await vis(),f'{tag} shown with an enemy on the field');await pg.evaluate("__TD.G.en.forEach(e=>e.dead=true);__TD.G.en.length=0")
         await pg.evaluate("()=>{const G=__TD.G,w=G.q.find(w=>w.left===w.n);w.left=w.n-1;G._w=w}");chk(not await vis(),f'{tag} shown while a wave is still spawning');await pg.evaluate("()=>{const w=__TD.G._w;w.left=w.n}")
-        await pg.evaluate("()=>{const G=__TD.G,ci=__TD.callInfo();G._t=G.t;G.t=ci.w.t-5}");chk(not await vis(),f'{tag} shown with next wave <6 s away');await pg.evaluate("__TD.G.t=__TD.G._t")
+        await pg.evaluate("()=>{const G=__TD.G;let nx=null;for(const w of G.q)if(w.left===w.n&&(!nx||w.t<nx.t))nx=w;G._t=G.t;G.t=nx.t-5}");chk(not await vis(),f'{tag} shown with next wave <6 s away');await pg.evaluate("__TD.G.t=__TD.G._t")
         await pg.evaluate("(gt)=>{__TD.G.t=gt}",gt);ok=await vis()
         chk(ok,f'{tag} not shown again after negatives')
         # real tap

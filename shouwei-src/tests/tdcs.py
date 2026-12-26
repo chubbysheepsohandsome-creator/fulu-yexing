@@ -10,7 +10,7 @@ URL=os.environ.get('TD','file://'+os.path.abspath('dist/index.html'))
 SIZES=[('se',667,375),('pm',932,430),('port',390,844),('pad',1024,768)]
 GEOM="""()=>{const h=document.getElementById('home'),vw=innerWidth,vh=innerHeight;const out=[];
  const rot=document.body.classList.contains('rot');
- document.querySelectorAll('.chap').forEach((ch,c)=>{const nm=ch.querySelector('.cn').getBoundingClientRect();const bs=[...ch.querySelectorAll('.csb')];
+ document.querySelectorAll('.chap').forEach((ch,c)=>{ch.scrollIntoView({block:'nearest'});const nm=ch.querySelector('.cn').getBoundingClientRect();const bs=[...ch.querySelectorAll('.csb')];
   const R=bs.map(b=>b.getBoundingClientRect());const cards=[...ch.querySelectorAll('.stg')].map(e=>e.getBoundingClientRect());
   const ov=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;let o=0;
   for(let i=0;i<R.length;i++){if(ov(R[i],nm))o++;for(const s of cards)if(ov(R[i],s))o++;for(let j=i+1;j<R.length;j++)if(ov(R[i],R[j]))o++}
