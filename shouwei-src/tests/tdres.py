@@ -36,7 +36,8 @@ async def battle(pg,sid,win,leaks=0):
   await pg.evaluate("(()=>{for(let i=0;i<500&&!__TD.G.over;i++)__TD.update(.05)})()")
   if win:await pg.evaluate(f"(()=>{{const G=__TD.G;if(G.over)return;G.leak={leaks};G.q.forEach(w=>w.left=0);G.en=[];__TD.update(.01)}})()")
   else:await pg.evaluate("(()=>{const G=__TD.G;if(G.over)return;G.life=0;G.leak=Math.max(G.leak,3);G.leakT.bat=(G.leakT.bat||0)+2;__TD.update(.01)})()")
-  await pg.wait_for_timeout(1400)
+  # end-of-battle finale (~1.4 s) runs before the result card
+  await pg.wait_for_function("__TD.G&&__TD.G.over",timeout=5000);await pg.wait_for_timeout(1000)
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')

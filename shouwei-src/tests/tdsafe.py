@@ -85,7 +85,7 @@ async def run(b,name,w,h,ins):
   gp=await pg.evaluate("(()=>{const R=document.getElementById('brGo').getBoundingClientRect();return [R.left+R.width/2,R.top+R.height/2]})()")
   await pg.touchscreen.tap(*gp);await pg.wait_for_timeout(300)
   # result card
-  await pg.evaluate("(()=>{const G=__TD.G;G.paused=false;G.leak=0;G.q.forEach(w=>w.left=0);G.en=[];__TD.update(.01)})()");await pg.wait_for_timeout(900)
+  await pg.evaluate("(()=>{const G=__TD.G;G.paused=false;G.leak=0;G.q.forEach(w=>w.left=0);G.en=[];__TD.update(.01)})()");await pg.wait_for_function("__TD.G.over",timeout=5000);await pg.wait_for_timeout(900)
   r=await pg.evaluate(PANEL,'#res');chk(r and r['in'] and r['btn'],f'{name}: result card inside the safe area {r}')
   await pg.screenshot(path=f'/tmp/tdsafe_{name}_res.png')
   chk(not errs,f'{name}: pageerror {errs[:2]}')
