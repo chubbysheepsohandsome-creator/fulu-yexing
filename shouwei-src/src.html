@@ -246,6 +246,8 @@ const HC={};HEROES.forEach(h=>{h.cls=ROLE2CLS[h.role]||'caster';h.cost=(h.rar===
 // ---------- 存档 ----------
 const S0={sand:3200,owned:{yan:{lv:1,pot:0},qing:{lv:1,pot:0},shuo:{lv:1,pot:0}},squad:['yan','qing','shuo'],stars:{},pity5:0,pity4:0,pulls:0,up:'shuang',vol:2};
 let SV;try{SV=Object.assign({},S0,JSON.parse(localStorage.getItem('fltd_save')||'{}'))}catch(e){SV={...S0}}
+// 2026-12-30 二、三章换了新地图：这些关卡旧的“上次布阵”格子对不上了，清掉
+if((SV.mapv||1)<2){if(SV.lay)for(const i of [8,9,10,12,13,14,15,16])delete SV.lay[i];SV.mapv=2}
 const save=()=>{try{localStorage.setItem('fltd_save',JSON.stringify(SV))}catch(e){}};
 const lvCost=lv=>Math.round(60*Math.pow(lv,1.35));
 // 连升：一次升到当前星砂够的最高等级（最多 10 级、不超过 Lv.40），省得在手机上连点十几下
@@ -296,11 +298,11 @@ const ET={
  root:{n:'盘根母',art:'riftRoot',hp:9000,atk:220,def:160,sp:.38,c:'#7fdbac',r:.58,boss:1,heal:1,w:3},
  lady:{n:'烬羽夫人',art:'riftPhoenix',hp:14000,atk:300,def:120,sp:.5,c:'#f68b73',r:.6,boss:1,shoot:3,w:3}};
 // ---------- 地图（. 地面 # 高台 X 墙 S 出口 E 敌方入口）----------
-const MAPS=[["XX##XXX##XXX", "E......#...X", "X##.##.#.#.X", "X##.##...#.S", "X#....##.#.X", "XXX#######XX"], ["X####X#####X", "E....#.....X", "X##..#.###.X", "X#.......#.S", "E..#.###...X", "X####X#####X"], ["XX###XX###XX", "E...#......X", "X##.#.####.X", "X##...#....S", "X####.#.##.X", "XXXX#...#XXX"], ["X#########XX", "E...#......X", "X.#.#.####.X", "X.#...#....S", "X.###.#.####", "E.....#XXXXX"], ["XX#####X##XX", "E.....#....X", "X####.#.##.X", "E.....#..#.S", "X.###....#.X", "XXXXXX#####X"], ["X#####X####X", "E..........X", "X#######.#.X", "S........#.X", "X#########.X", "E..........X"]];
+const MAPS=[["XX##XXX##XXX", "E......#...X", "X##.##.#.#.X", "X##.##...#.S", "X#....##.#.X", "XXX#######XX"], ["X####X#####X", "E....#.....X", "X##..#.###.X", "X#.......#.S", "E..#.###...X", "X####X#####X"], ["XX###XX###XX", "E...#......X", "X##.#.####.X", "X##...#....S", "X####.#.##.X", "XXXX#...#XXX"], ["X#########XX", "E...#......X", "X.#.#.####.X", "X.#...#....S", "X.###.#.####", "E.....#XXXXX"], ["XX#####X##XX", "E.....#....X", "X####.#.##.X", "E.....#..#.S", "X.###....#.X", "XXXXXX#####X"], ["X#####X####X", "E..........X", "X#######.#.X", "S........#.X", "X#########.X", "E..........X"], ["XXXXXXXXXXXX", "E..##....##X", "X#..#.##.#.S", "X#.##.##...X", "X#....##...X", "XXXXXXXXXXXX"], ["XXXXXXXX#XXX", "E...#......X", "X##...##.#.X", "X#.....###.S", "E..###.....X", "XXXXXXXXXXXX"], ["XXXXXXXXXXXX", "E...#XX#...S", "X##.####.##X", "X##......#XX", "X###.####XXX", "E....##XXXXX"], ["XXXXXXXXXXXX", "X###....###X", "E.#..##..#.S", "X.##.##.##.X", "X....##....X", "XXXXXXXXXXXX"], ["XXXX#XXXXXXX", "E.....#....X", "X###.##.##.X", "X#......##.X", "E..#######.S", "XXXXXXXXXXXX"], ["X#XXXXXXXXXX", "E.....####XX", "X.###.....#X", "X##.....#.#X", "E...#####..S", "XXXXXXXXXXXX"]];
 function wave(list){return list.map(([t,type,n,gap,sp])=>({t,type,n,gap:gap||1.4,sp:sp||0}))}
 const STAGES=[];
 const CHAPT=['第一章 · 夜巡西坊','第二章 · 古寺借钟','第三章 · 烬羽归巢'];
-for(let c=0;c<3;c++)for(let s=0;s<6;s++){const k=1+c*.42+s*.08,m=MAPS[[[0,2,0,1,3,5],[2,1,4,3,0,5],[4,3,5,1,2,5]][c][s]];const W=[];
+for(let c=0;c<3;c++)for(let s=0;s<6;s++){const k=1+c*.42+s*.08,m=MAPS[[[0,2,0,1,3,5],[2,1,6,9,8,5],[10,7,11,3,4,5]][c][s]];const W=[];
  W.push([2,'imp',4+s,1.6,0],[8,'fox',3+s,1.1,1]);if(s>=1)W.push([16,'golem',1+Math.floor(s/2),3,0]);if(s>=2||c>0)W.push([22,'bat',3+s,1.2,1]);if(s>=2)W.push([28,'shaman',1+Math.floor(s/2),3,0]);if(c>0||s>=3)W.push([34,'archer',2+s,1.6,1]);if(c>0&&s>=2)W.push([40,'bomb',2+Math.floor(s/2),2,0]);if(c>0)W.push([30,'serpent',1+s,2,1]);if(c>1||s>=4)W.push([44,'echo',2+s,1.5,0]);
  W.push([46,'imp',6+s*2,.9,0],[50,'fox',5+s,.8,1]);if(s===5)W.push([56,['crow','root','lady'][c],1,1,0]);if(c===2&&s>=3)W.push([60,'golem',3,2.5,1]);
  STAGES.push({id:c*6+s,n:(c+1)+'-'+(s+1),ch:c,map:m,waves:wave(W),k,life:s===5?5:10,reward:300+c*200+s*40,boss:s===5})}
@@ -874,13 +876,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.fin&&
 const LIVEK='fltd_live',LIVEV=1,LIVEMAX=864e5;let liveT=0;
 function liveOk(){return !!(G&&!G.over&&!G.fin&&!G.tut&&!G.brief&&G.t>.5&&!$('hud').classList.contains('hide'))}
 function plainO(o,skip){const r={};for(const k in o){if(skip.includes(k))continue;const v=o[k];if(v==null||typeof v!=='object'){if(typeof v==='function'||(typeof v==='number'&&!isFinite(v)))continue;r[k]=v}else if(Array.isArray(v)&&v.every(x=>x==null||typeof x!=='object'))r[k]=v.slice()}return r}
-function liveSnap(){const U=G.units.filter(u=>!u.dead);return {v:LIVEV,at:Date.now(),sid:G.st.id,hd:G.hd?1:0,
+function liveSnap(){const U=G.units.filter(u=>!u.dead);return {v:LIVEV,at:Date.now(),sid:G.st.id,hd:G.hd?1:0,mk:G.st.map.join(''),
  g:{t:G.t,dp:G.dp,life:G.life,leak:G.leak,killed:G.killed,qs:G.qs,speed:G.speed,blkDep:G.blkDep,cd:G.cd,stat:G.stat,leakT:G.leakT},
  q:G.q.map(w=>plainO(w,[])),u:U.map(u=>plainO(u,['h','cls','blocking'])),
  e:G.en.filter(e=>!e.dead).map(e=>{const o=plainO(e,['T','blk','atkU']);o.bi=e.blk&&!e.blk.dead?U.indexOf(e.blk):-1;o.ai=e.atkU&&!e.atkU.dead?U.indexOf(e.atkU):-1;return o})}}
 function saveLive(){if(!liveOk())return;try{localStorage.setItem(LIVEK,JSON.stringify(liveSnap()))}catch(e){}}
 function clearLive(){liveT=0;try{localStorage.removeItem(LIVEK)}catch(e){}}
-function readLive(){try{const s=JSON.parse(localStorage.getItem(LIVEK)||'null');if(!s||s.v!==LIVEV||!(Date.now()-s.at<LIVEMAX)||!STAGES[s.sid]||(s.sid>0&&!SV.stars[s.sid-1])||(s.hd&&!hdOpen(s.sid))||!s.g||!(s.g.life>0)||!Array.isArray(s.u)||!Array.isArray(s.e)||!Array.isArray(s.q)||s.q.length!==STAGES[s.sid].waves.length)return null;
+function readLive(){try{const s=JSON.parse(localStorage.getItem(LIVEK)||'null');if(!s||s.v!==LIVEV||!(Date.now()-s.at<LIVEMAX)||!STAGES[s.sid]||s.mk!==STAGES[s.sid].map.join('')||(s.sid>0&&!SV.stars[s.sid-1])||(s.hd&&!hdOpen(s.sid))||!s.g||!(s.g.life>0)||!Array.isArray(s.u)||!Array.isArray(s.e)||!Array.isArray(s.q)||s.q.length!==STAGES[s.sid].waves.length)return null;
  if(!s.u.every(u=>HC[u.id]&&SV.owned[u.id]&&SV.squad.includes(u.id))||!s.e.every(e=>ET[e.type]))return null;return s}catch(e){return null}}
 function restoreLive(s){startStage(s.sid,s.hd?1:0);const g=s.g;Object.assign(G,{t:g.t,dp:g.dp,life:g.life,leak:g.leak,killed:g.killed,qs:Object.assign({kill:0,cast:0,call:0,boss:0},g.qs||{}),blkDep:g.blkDep||0,cd:g.cd||{},stat:g.stat||{},leakT:g.leakT||{},leakAt:-1e9});
  G.speed=[1,2,3].includes(g.speed)?g.speed:G.speed;G.q=s.q;

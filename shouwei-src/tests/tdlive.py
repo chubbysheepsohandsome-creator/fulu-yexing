@@ -43,7 +43,9 @@ async def main():
       sv=await pg.evaluate("JSON.parse(localStorage.getItem('fltd_live')||'null')")
       res['periodic']=n>=3 and bool(sv) and sv['sid']==9 and len(sv['u'])==n and len(sv['e'])>0
       # make sure at least one enemy is blocked for the link test
-      await pg.evaluate("(()=>{const G=__TD.G;for(let i=0;i<400&&!G.en.some(e=>e.blk);i++)__TD.update(.05)})()")
+      await pg.evaluate("""(()=>{const G=__TD.G;for(let i=0;i<400&&!G.en.some(e=>e.blk);i++){__TD.update(.05);
+       // strong ranged units may kill everything before it reaches a blocker: walk one living enemy up to a blocker
+       if(i===200&&!G.en.some(e=>e.blk)){const u=G.units.find(x=>x.cls.block),e=G.en.find(x=>!x.dead&&!x.T.fly)||(__TD.spawnE('golem',0),G.en[G.en.length-1]);if(u&&e)for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=u.c+dc,r=u.r+dr;if(G.dist[r]&&G.dist[r][c]===G.dist[u.r][u.c]+1){e.x=c+.5;e.y=r+.5;e.c=c;e.r=r;e.tgt=[u.c,u.r];e.hp=e.maxHp=1e6;break}}}}})()""")
       await pg.evaluate("__TD.G.paused=true")
       before=await pg.evaluate(STATE)
       hadBlk=any(e[4]>=0 for e in before['e'])
