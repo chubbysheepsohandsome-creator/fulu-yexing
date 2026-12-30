@@ -26,12 +26,12 @@ async def run(b,name,w,h):
   await pg.evaluate(SETUP)
   r=await pg.evaluate("""(()=>{const G=__TD.G;G.paused=true;const ops=f=>{const a=__OPS;f();return __OPS-a};
    __TD.spawnE('imp',0);const e=G.en[G.en.length-1];e.hp=e.maxHp=1000;const R=e.T.r*__TD.map.T;
-   const full=ops(()=>__TD.hpBar(e,R));let rc=0;const MR=Math.random;Math.random=function(){rc++;return MR()};
-   __TD.hurt(e,400);const t0=e.hpT,h0=e.hp;const dmg=ops(()=>__TD.hpBar(e,R));__TD.hpTrail(e,.2);const hold=e.hpT;
-   for(let i=0;i<30;i++)__TD.hpTrail(e,.05);const slid=e.hpT;const after=ops(()=>__TD.hpBar(e,R));Math.random=MR;
+   const full=ops(()=>{__TD.hpBar(e,R);__TD.barFlush()});let rc=0;const MR=Math.random;Math.random=function(){rc++;return MR()};
+   __TD.hurt(e,400);const t0=e.hpT,h0=e.hp;const dmg=ops(()=>{__TD.hpBar(e,R);__TD.barFlush()});__TD.hpTrail(e,.2);const hold=e.hpT;
+   for(let i=0;i<30;i++)__TD.hpTrail(e,.05);const slid=e.hpT;const after=ops(()=>{__TD.hpBar(e,R);__TD.barFlush()});Math.random=MR;
    e.hp=Math.min(e.maxHp,e.hp+200);__TD.hpTrail(e,.05);const heal=e.hpT;
-   __TD.spawnE('imp',0);const s=G.en[G.en.length-1];s.sp=s.T.sp*.7;const slow=ops(()=>__TD.hpBar(s,R));
-   const bt=Object.keys(__TD.ET).find(k=>__TD.ET[k].boss);__TD.spawnE(bt,0);const bo=G.en[G.en.length-1];const boss=ops(()=>__TD.hpBar(bo,__TD.ET[bt].r*__TD.map.T));
+   __TD.spawnE('imp',0);const s=G.en[G.en.length-1];s.sp=s.T.sp*.7;const slow=ops(()=>{__TD.hpBar(s,R);__TD.barFlush()});
+   const bt=Object.keys(__TD.ET).find(k=>__TD.ET[k].boss);__TD.spawnE(bt,0);const bo=G.en[G.en.length-1];const boss=ops(()=>{__TD.hpBar(bo,__TD.ET[bt].r*__TD.map.T);__TD.barFlush()});
    return {full,dmg,after,t0,h0,hold,slid,hp:e.hp,heal,slow,boss,rc,max:e.maxHp}})()""")
   chk(r['full']==0,f'{name} full-HP normal enemy draws no bar {r}')
   chk(r['dmg']==3 and r['after']==2,f'{name} damaged bar = frame+trail+fill, trail gone after sliding {r}')

@@ -25,10 +25,10 @@ async def run(b,name,w,h):
   n=await pg.evaluate(SETUP);chk(n>=6,f'{name} deployed {n}')
   await pg.wait_for_timeout(700)
   r=await pg.evaluate("""(()=>{const G=__TD.G;G.paused=true;const ops=f=>{const a=__OPS;f();return __OPS-a};const u=G.units[0];u.shield=0;u.hp=u.maxHp;u.hpT=u.maxHp;
-   const full=ops(()=>__TD.uBar(u,100,100,20,0));let rc=0;const MR=Math.random;Math.random=function(){rc++;return MR()};
-   __TD.dmgU(u,u.maxHp*.4+u.def);const h0=u.hp;const dmg=ops(()=>__TD.uBar(u,100,100,20,0));__TD.hpTrail(u,.2);const hold=u.hpT;
-   for(let i=0;i<30;i++)__TD.hpTrail(u,.05);const slid=u.hpT;const after=ops(()=>__TD.uBar(u,100,100,20,0));
-   u.shield=u.maxHp*.2;const shd=ops(()=>__TD.uBar(u,100,100,20,0));u.shield=0;Math.random=MR;
+   const full=ops(()=>{__TD.uBar(u,100,100,20,0);__TD.barFlush()});let rc=0;const MR=Math.random;Math.random=function(){rc++;return MR()};
+   __TD.dmgU(u,u.maxHp*.4+u.def);const h0=u.hp;const dmg=ops(()=>{__TD.uBar(u,100,100,20,0);__TD.barFlush()});__TD.hpTrail(u,.2);const hold=u.hpT;
+   for(let i=0;i<30;i++)__TD.hpTrail(u,.05);const slid=u.hpT;const after=ops(()=>{__TD.uBar(u,100,100,20,0);__TD.barFlush()});
+   u.shield=u.maxHp*.2;const shd=ops(()=>{__TD.uBar(u,100,100,20,0);__TD.barFlush()});u.shield=0;Math.random=MR;
    u.hp=Math.min(u.maxHp,u.hp+u.maxHp*.2);__TD.hpTrail(u,.05);const heal=u.hpT;
    const lo=[__TD.uLow({hp:30,maxHp:100}),__TD.uLow({hp:34,maxHp:100}),__TD.uLow({hp:36,maxHp:100}),__TD.uLow({hp:0,maxHp:100})];
    return {full,dmg,after,shd,h0,hold,slid,hp:u.hp,heal,rc,max:u.maxHp,lo}})()""")
