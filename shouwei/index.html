@@ -304,7 +304,8 @@ const ET={
  archer:{n:'浮灯卫',art:'bridgeWatch',hp:520,atk:85,def:15,sp:.7,c:'#8bd8f6',r:.33,shoot:2.4,w:1},
  bomb:{n:'魇火',art:'wisp',hp:500,atk:420,def:0,sp:.95,c:'#f68b73',r:.3,boom:1,w:1},
  serpent:{n:'幽潭灵蛇',art:'serpent',hp:900,atk:90,def:40,sp:1,c:'#8bd8f6',r:.34,w:1},
- echo:{n:'回声镜妖',art:'foldEcho',hp:700,atk:80,def:30,sp:.9,c:'#7fdbac',r:.33,w:1},
+ echo:{n:'回声镜妖',art:'foldEcho',hp:620,atk:80,def:30,sp:.9,c:'#7fdbac',r:.33,w:1,split:2},
+ shard:{n:'镜影',art:'foldEcho',hp:186,atk:40,def:0,sp:1.15,c:'#b9a8ff',r:.24,w:1,kid:1},
  crow:{n:'断钟守',art:'riftBell',hp:5200,atk:180,def:60,sp:.5,c:'#d9b383',r:.55,boss:1,w:3},
  root:{n:'盘根母',art:'riftRoot',hp:9000,atk:220,def:160,sp:.38,c:'#7fdbac',r:.58,boss:1,heal:1,w:3},
  lady:{n:'烬羽夫人',art:'riftPhoenix',hp:14000,atk:300,def:120,sp:.5,c:'#f68b73',r:.6,boss:1,shoot:3,w:3}};
@@ -588,8 +589,8 @@ function tutDraw(t){const T0=G.tut;if(!T0||G.drag)return;const tile=T0.s===1?T0.
  if(T0.s===2){const rg=CLS[HC[T0.hid].cls].range;cx.strokeStyle='rgba(255,215,122,.35)';cx.lineWidth=2;cx.beginPath();cx.arc(x+T/2,y+T/2,rg*T,0,7);cx.stroke()}}
 // 妖物情报卡：点地图上的妖物，查看名字、生命、特性和应对方法（实时刷新，不暂停）
 const SPDN=v=>v>=1.2?'快':v>=.8?'中':'慢';
-function eTraits(T0){const a=[],M=bmvOf(T0);if(T0.boss)a.push('首领');if(M)a.push('招式「'+M.n+'」'+(M.st?'·定身':''));if(T0.fly)a.push('飞行·无法阻挡');if(T0.shoot)a.push('远程攻击');if(T0.boom)a.push('自爆');if(T0.heal)a.push('治疗同伴');if(T0.def>=80)a.push('重甲');if(T0.sp>=1.2)a.push('速度快');if(T0.w>1)a.push('占阻挡 ×'+T0.w);return a}
-function eTips(T0){const a=[],M=bmvOf(T0);if(M)a.push('「'+M.n+'」：地上的圈填满前撤回圈内角色或加护盾'+(M.st?'，否则定身 '+M.st+' 秒':''));if(T0.boss)a.push('漏过扣 3 ❤，把技能留给它');if(T0.fly)a.push('剑客/守御挡不住它，守御也打不到；靠高台角色和剑客击落');if(T0.shoot)a.push('会射击 '+T0.shoot+' 格内生命最少的角色，让灵医跟上');if(T0.boom)a.push('被挡住或被击杀时炸伤 1.3 格内的角色，尽量在远处击杀');if(T0.heal)a.push('每 4 秒为 2 格内的同伴回血，优先击杀');if(T0.def>=80)a.push('防御高，攻击低的角色几乎打不动，集中高攻击角色和技能');if(T0.sp>=1.2)a.push('跑得快，提前在它的路线上放剑客/守御');if(!a.length)a.push('用剑客/守御挡住，高台角色输出');return a.slice(0,2)}
+function eTraits(T0){const a=[],M=bmvOf(T0);if(T0.boss)a.push('首领');if(M)a.push('招式「'+M.n+'」'+(M.st?'·定身':''));if(T0.fly)a.push('飞行·无法阻挡');if(T0.shoot)a.push('远程攻击');if(T0.boom)a.push('自爆');if(T0.heal)a.push('治疗同伴');if(T0.split)a.push('碎裂·死后分出 '+T0.split+' 个镜影');if(T0.kid)a.push('镜妖碎片·不计击退数');if(T0.def>=80)a.push('重甲');if(T0.sp>=1.2)a.push('速度快');if(T0.w>1)a.push('占阻挡 ×'+T0.w);return a}
+function eTips(T0){const a=[],M=bmvOf(T0);if(M)a.push('「'+M.n+'」：地上的圈填满前撤回圈内角色或加护盾'+(M.st?'，否则定身 '+M.st+' 秒':''));if(T0.boss)a.push('漏过扣 3 ❤，把技能留给它');if(T0.fly)a.push('剑客/守御挡不住它，守御也打不到；靠高台角色和剑客击落');if(T0.shoot)a.push('会射击 '+T0.shoot+' 格内生命最少的角色，让灵医跟上');if(T0.boom)a.push('被挡住或被击杀时炸伤 1.3 格内的角色，尽量在远处击杀');if(T0.heal)a.push('每 4 秒为 2 格内的同伴回血，优先击杀');if(T0.split)a.push('被击杀后碎成 '+T0.split+' 个更快的镜影（各有它 30% 的生命），群攻和范围技能能一起清掉，阻挡位多留一格');if(T0.kid)a.push('血少、比镜妖跑得快，漏过照样扣 ❤；用剑客/守御挡住就能轻松收掉');if(T0.def>=80)a.push('防御高，攻击低的角色几乎打不动，集中高攻击角色和技能');if(T0.sp>=1.2)a.push('跑得快，提前在它的路线上放剑客/守御');if(!a.length)a.push('用剑客/守御挡住，高台角色输出');return a.slice(0,2)}
 function eScreen(e){return [OX+e.x*T,OY+e.y*T+(e.T.fly?-e.T.r*T*.45:0)]}
 function pickEnemy(x,y){let best=null,bd=Math.max(T*.55,22);for(const e of G.en){if(e.dead)continue;const [X,Y]=eScreen(e),d=Math.hypot(X-x,Y-y)-e.T.r*T*.4;if(d<bd){bd=d;best=e}}return best}
 function hideE(){const p=$('epanel');if(p)p.classList.add('hide');if(G)G.selE=null;hideW()}
@@ -669,7 +670,11 @@ function hurt(e,d,src,crit){if(e.dead)return;if(src&&src.uw!=null)src.eng=1;if(e
 let FXS=1;const frnd=()=>(FXS=(FXS*48271)%2147483647)/2147483647;
 function hitKick(e,src,k){if(!src||src.x==null)return;const dx=e.x-src.x,dy=e.y-src.y,d=Math.hypot(dx,dy)||1;e.kx=dx/d*.09*k;e.ky=dy/d*.09*k;e.ht=.14}
 function spark(x,y,a,c,n){G.fx.push({t:'spark',x,y,a,c,n:n||5,sd:Math.floor(frnd()*1e6),l:.2,L:.2})}
-function killE(e){e.dead=true;G.lastK=[e.x,e.y];G.killed++;G.qs.kill++;if(e.T.boss)G.qs.boss++;G.dp=Math.min(99,G.dp+(e.T.boss?10:1));G.fx.push({t:'die',x:e.x,y:e.y-(e.T.fly?e.T.r*.45:0),art:e.T.art,R:e.T.r,c:e.T.c,boss:!!e.T.boss,sd:Math.floor(frnd()*1e6),l:e.T.boss?.8:.45,L:e.T.boss?.8:.45});popT(e.T.boss);if(e.T.boom)boom(e)}
+function killE(e){e.dead=true;G.lastK=[e.x,e.y];if(!e.T.kid){G.killed++;G.qs.kill++;if(e.T.boss)G.qs.boss++;G.dp=Math.min(99,G.dp+(e.T.boss?10:1))}G.fx.push({t:'die',x:e.x,y:e.y-(e.T.fly?e.T.r*.45:0),art:e.T.art,R:e.T.r,c:e.T.c,boss:!!e.T.boss,sd:Math.floor(frnd()*1e6),l:e.T.boss?.8:.45,L:e.T.boss?.8:.45});popT(e.T.boss);if(e.T.boom)boom(e);if(e.T.split)splitE(e)}
+// 镜裂：回声镜妖被击杀后碎成 2 个镜影（各 30% 最大生命、半攻击、更快、更小），沿原路线继续走；镜影不计入击退数、不给符力，漏过照样扣 ❤
+const SPLIT_HP=.3;function splitE(e){const T0=ET.shard,n=e.T.split,tg=e.tgt||nextTile(Math.floor(e.x),Math.floor(e.y));let ax=1,ay=0;if(tg){const dx=tg[0]+.5-e.x,dy=tg[1]+.5-e.y,d=Math.hypot(dx,dy);if(d>.01){ax=dx/d;ay=dy/d}}
+ for(let i=0;i<n;i++){const s=i%2?-1:1,b=i*.36,x=e.x-ax*b-ay*.15*s,y=e.y-ay*b+ax*.15*s;G.en.push({type:'shard',T:T0,x,y,c:Math.floor(x),r:Math.floor(y),tgt:tg?[tg[0],tg[1]]:null,hp:e.maxHp*SPLIT_HP,maxHp:e.maxHp*SPLIT_HP,atk:e.atk*.5,def:0,sp:T0.sp,cd:.8,blk:null,fl:0,frz:0,burn:0,dead:false,bn:.28,kid:1})}
+ const an=Math.atan2(ay,ax);spark(e.x,e.y,an+1.57,'#d9ceff',6);spark(e.x,e.y,an-1.57,'#d9ceff',6);G.fx.push({t:'ring',x:e.x,y:e.y,c:'#c9b8ff',l:.32,R:.8});tone(1320,.14,'triangle',.035,1760)}
 function boom(e){G.fx.push({t:'blast',x:e.x,y:e.y,R:BOOM_R,sd:Math.floor(frnd()*1e6),l:.5,L:.5});sfx('heavy',.32,1.45,.08);for(const u of G.units)if(Math.hypot(u.x-e.x,u.y-e.y)<BOOM_R)dmgU(u,e.atk,e,'b')}
 // 魇火自爆预警：靠近角色（2.6 格内）时地上出现红色虚线爆炸范围圈；被挡住后开始引爆——红圈变实、扇形读条按剩余引信填满，魇火膨胀并越闪越快，圈内角色被染红；爆炸时火光 + 火星 + 冲击环。只影响绘制，不改数值，不消耗 Math.random
 // 首领招式：每个首领一招带预警的范围技——地上先出现圈并由内向外填满（BW_L 秒，首领原地蓄力、不走不打），填满才落下；圈内角色受伤，钟震/缠根还会定身（定身时照样阻挡、可放技能，只是不普攻）。撤回或护盾可躲。目标选择是确定性的，不消耗 Math.random
@@ -704,7 +709,7 @@ function spawnE(type,si){const T0=ET[type],k=G.st.k,s=G.spawns[si%G.spawns.lengt
 function update(dt){if(!G||G.over||G.paused)return;if(G.fin){G.fin.t+=dt;if(G.fin.t>=FIN_L){end(G.fin.win);return}dt*=FIN_SIM}else dt*=G.speed;G.t+=dt;G.dp=Math.min(99,G.dp+dt*1.1);if(G.tut&&G.tut.hold){for(const w of G.q){w.t+=dt;w.next+=dt}const id=G.tut.s===1?G.tut.gid:G.tut.hid;if(id)G.dp=Math.max(G.dp,HC[id].cost)}if(SV.autoLay&&!G.tut&&!G.fin)alStep();if(SV.auto)for(const u of G.units)if(u.sp>=u.spMax&&(u.cls.heal?G.units.some(o=>o.hp<o.maxHp*.6):G.en.some(e=>Math.hypot(e.x-u.x,e.y-u.y)<=u.cls.range+.6)))castSkill(u);for(const k in G.cd)if(G.cd[k]>0)G.cd[k]=Math.max(0,G.cd[k]-dt);
  for(const w of G.q){if(w.left>0&&G.t>=w.next){spawnE(w.type,w.sp);w.left--;w.next=G.t+w.gap}}
  // 敌人
- for(const e of G.en){if(e.dead)continue;if(e.fl>0)e.fl-=dt;if(e.ht>0)e.ht-=dt;if(e.atkA>0)e.atkA-=dt;hpTrail(e,dt);if(e.burn>0){e.burn-=dt;const bd=Math.min(Math.max(0,e.hp),e.maxHp*.012*dt*10/(e.T.boss?4:1));e.hp-=bd;if(e.bsrc)stU(e.bsrc).dmg+=bd;if(e.hp<=0){if(e.bsrc)stU(e.bsrc).kill++;killE(e);continue}}if(e.frz>0){e.frz-=dt;continue}
+ for(const e of G.en){if(e.dead)continue;if(e.fl>0)e.fl-=dt;if(e.bn>0)e.bn-=dt;if(e.ht>0)e.ht-=dt;if(e.atkA>0)e.atkA-=dt;hpTrail(e,dt);if(e.burn>0){e.burn-=dt;const bd=Math.min(Math.max(0,e.hp),e.maxHp*.012*dt*10/(e.T.boss?4:1));e.hp-=bd;if(e.bsrc)stU(e.bsrc).dmg+=bd;if(e.hp<=0){if(e.bsrc)stU(e.bsrc).kill++;killE(e);continue}}if(e.frz>0){e.frz-=dt;continue}
   if(e.T.boss&&bmvStep(e,dt))continue;
   if(e.T.heal){e.hcd=(e.hcd||3)-dt;if(e.hcd<=0){e.hcd=4;for(const o of G.en)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<2){o.hp=Math.min(o.maxHp,o.hp+o.maxHp*.08)}G.fx.push({t:'ring',x:e.x,y:e.y,c:'#7ad08a',l:.5,R:2})}}
   if(e.T.shoot){e.scd=(e.scd||1)-dt;const t=G.units.filter(u=>Math.hypot(u.x-e.x,u.y-e.y)<=e.T.shoot).sort((a,b)=>a.hp-b.hp)[0];if(t&&e.scd<=0){e.scd=2;e.atkA=.15;e.atkU=t;G.shots.push({x:e.x,y:e.y,t,d:e.atk*.8,c:'#ff9a9a',sp:5,en:1,src:e})}}
@@ -748,7 +753,7 @@ function leak(e){e.dead=true;G.life-=e.T.boss?3:1;G.leak++;G.leakT[e.type]=(G.le
 function fmtN(n){n=Math.round(n);return n>=10000?(n/1000).toFixed(n>=100000?0:1)+'k':String(n)}
 function resTips(win){const tips=[],lt=G.leakT||{},fl=Object.keys(lt).filter(k=>ET[k].fly).reduce((a,k)=>a+lt[k],0),bo=Object.keys(lt).some(k=>ET[k].boss);
  if(fl&&fl*2>=G.leak)tips.push('飞行妖物（'+Object.keys(lt).filter(k=>ET[k].fly).map(k=>ET[k].n).join('、')+'）剑客/守御拦不住，多在高台放符术/远射。');
- if(bo)tips.push('首领漏过一次扣 3❤：先留着技能，等首领进入射程再放。');
+ if(bo)tips.push('首领漏过一次扣 3❤：先留着技能，等首领进入射程再放。');if(lt.shard)tips.push('回声镜妖被击杀后会碎成 2 个镜影，在它身后再留一个阻挡位，或用群攻/范围技能一起清掉。');
  if(G.leak-fl>0&&G.blkDep<2)tips.push('在妖路上多部署剑客/守御拦住妖物，高台角色才来得及输出。');
  let up=null;for(const id of SV.squad){const o=SV.owned[id];if(o&&o.lv<40&&SV.sand>=lvCost(o.lv)&&(!up||o.lv<SV.owned[up].lv))up=id}
  if(!win&&up)tips.push('星砂够把 '+HC[up].name+' 升到 Lv.'+(SV.owned[up].lv+1)+'，升级后生命和攻击都会提高。');
@@ -787,14 +792,14 @@ const UTOK={};function unitTok(h){const r=T*.42;let o=UTOK[h.id];if(o&&o.r===r&&
 // 妖物位置偏移（浮空/踏步/击退/扑击），阴影与本体共用
 function eOff(e,R,t){let dx=0,dy=e.T.fly?-R*.45+Math.sin(t*6+e.x)*3:Math.sin(t*9+e.x*3)*1.2;const hk=e.ht>0?e.ht/.14:0;if(hk){dx+=(e.kx||0)*T*hk;dy+=(e.ky||0)*T*hk}const ao=eAtkOff(e);if(ao[2]){dx+=ao[0]*T;dy+=ao[1]*T}return [dx,dy,hk,ao]}
 const ENEMY_DRAW=(e,X,Y,R)=>{const t=performance.now()/1000,[dx,dy,hk,ao]=eOff(e,R,t);cx.save();cx.translate(X+dx,Y+dy);
- const im=img(AS.enemy[e.T.art]),bf=e.T.boom?bombFuse(e):-1;const S=R*2.5*(1+ao[2]*.07)*(bf>0?1+.28*bf+.05*Math.sin(t*(10+bf*20)):1);if(im.complete){const sx=1+.13*hk,sy=1-.1*hk;cx.drawImage(im,-S*sx/2,-S/2+S*(1-sy)*.5,S*sx,S*sy);const fla=Math.max(e.fl>0?Math.min(1,e.fl/.12)*.7:0,bf>0?bf*(.25+.25*Math.sin(t*(10+bf*20))):0);if(fla>0){const ga=cx.globalAlpha;cx.globalCompositeOperation='lighter';cx.globalAlpha=ga*fla;cx.drawImage(im,-S*sx/2,-S/2+S*(1-sy)*.5,S*sx,S*sy);cx.globalCompositeOperation='source-over';cx.globalAlpha=ga}}
+ const im=img(AS.enemy[e.T.art]),bf=e.T.boom?bombFuse(e):-1;const kb=e.T.kid?1-.55*clamp((e.bn||0)/.28,0,1):1;if(e.T.kid)cx.globalAlpha*=.82;const S=kb*R*2.5*(1+ao[2]*.07)*(bf>0?1+.28*bf+.05*Math.sin(t*(10+bf*20)):1);if(im.complete){const sx=1+.13*hk,sy=1-.1*hk;cx.drawImage(im,-S*sx/2,-S/2+S*(1-sy)*.5,S*sx,S*sy);const fla=Math.max(e.fl>0?Math.min(1,e.fl/.12)*.7:0,bf>0?bf*(.25+.25*Math.sin(t*(10+bf*20))):0);if(fla>0){const ga=cx.globalAlpha;cx.globalCompositeOperation='lighter';cx.globalAlpha=ga*fla;cx.drawImage(im,-S*sx/2,-S/2+S*(1-sy)*.5,S*sx,S*sy);cx.globalCompositeOperation='source-over';cx.globalAlpha=ga}}
  if(e.T.boss){cx.strokeStyle=`rgba(255,215,120,${.5+.3*Math.sin(t*5)})`;cx.lineWidth=3;cx.beginPath();cx.arc(0,0,R*1.25,0,7);cx.stroke()}
  if(e.burn>0){const f=img(AS.tiles['fire'+(1+Math.floor(t*10)%3)]);if(f.complete)cx.drawImage(f,-R*.5,-R*1.6,R,R)}
  if(e.frz>0){const a=Math.min(1,e.frz/.4);cx.fillStyle=`rgba(170,225,255,${.34*a})`;cx.strokeStyle=`rgba(225,248,255,${.9*a})`;cx.lineWidth=1.6;cx.beginPath();for(let i=0;i<6;i++){const q=i*Math.PI/3+.5,rr=R*(i%2?1.05:1.22);cx[i?'lineTo':'moveTo'](Math.cos(q)*rr,Math.sin(q)*rr*.95)}cx.closePath();cx.fill();cx.stroke()}
  hpBar(e,R,X+dx,Y+dy);if(!e.T.boss&&!(e.blk&&!e.blk.dead)){const bg=eBadge(e.T);if(bg){const o=badgeSpr(bg),d=o.d;cx.drawImage(o.c,-R*.95-d*.35,R*.62-d*.5,d,d)}}cx.restore()};
 // 妖物特性徽章：普通妖物左下角一个小圆标（飞/疗/射/爆/甲/疾），不用点开情报卡就能看出它是什么威胁；首领不画（有金圈和顶部血条），被挡住的妖物不画（不盖住角色的阻挡计数）；预渲染成小图，每只妖物只多 1 次绘制
-const EBG=[['fly','飞','#2f8fd8'],['heal','疗','#2fa865'],['shoot','射','#c98a12'],['boom','爆','#d8542b'],['arm','甲','#6b7890'],['fast','疾','#1f9e8c']];
-function eBadge(T0){if(T0.boss)return null;for(const b of EBG){const k=b[0];if(k==='arm'?T0.def>=80:k==='fast'?T0.sp>=1.2:T0[k])return b}return null}
+const EBG=[['fly','飞','#2f8fd8'],['heal','疗','#2fa865'],['shoot','射','#c98a12'],['boom','爆','#d8542b'],['split','裂','#7a5fd0'],['arm','甲','#6b7890'],['fast','疾','#1f9e8c']];
+function eBadge(T0){if(T0.boss||T0.kid)return null;for(const b of EBG){const k=b[0];if(k==='arm'?T0.def>=80:k==='fast'?T0.sp>=1.2:T0[k])return b}return null}
 const BSPR={};function badgeSpr(b){const d=Math.round(Math.max(15,Math.min(22,T*.34))),key=b[0]+d+'@'+DPR;let o=BSPR[key];if(o)return o;const c=document.createElement('canvas'),px=Math.ceil(d*DPR);c.width=c.height=px;const x=c.getContext('2d');x.scale(px/d,px/d);
  x.fillStyle='rgba(8,5,16,.8)';x.beginPath();x.arc(d/2,d/2,d/2,0,7);x.fill();x.fillStyle=b[2];x.beginPath();x.arc(d/2,d/2,d/2-1.6,0,7);x.fill();x.strokeStyle='rgba(255,250,235,.85)';x.lineWidth=1.1;x.beginPath();x.arc(d/2,d/2,d/2-2.1,0,7);x.stroke();
  x.fillStyle='#fff';x.font=`900 ${Math.round(d*.62)}px -apple-system,'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(b[1],d/2,d/2+d*.04);return BSPR[key]={c,d,b}}
@@ -1076,7 +1081,7 @@ let BOSSH=null;function bossHud(){const P=$('hWP'),b=hudBoss();if(b){const f=cla
  if(BOSSH!==b){BOSSH=b;P.classList.add('boss');P.classList.remove('bin');void P.offsetWidth;P.classList.add('bin');P.setAttribute('aria-label','首领血量')}
  $('hWave').textContent=b.T.n;const pi=$('hProg');pi.style.width=(100*f)+'%';pi.style.background=f>.5?'linear-gradient(90deg,#b8203a,#ff5a6a)':f>.25?'linear-gradient(90deg,#c2501c,#ff9a4a)':'linear-gradient(90deg,#c9961c,#ffd75a)';$('hProgT').style.width=(100*tr)+'%';$('hPct').textContent=(b.hp>0?Math.max(1,Math.round(f*100)):0)+'%';return}
  if(BOSSH){BOSSH=null;P.classList.remove('boss','bin');$('hProg').style.background='';P.removeAttribute('aria-label')}
- $('hWave').textContent='妖 '+G.killed+'/'+G.total;$('hProg').style.width=(100*(G.killed+G.leak)/G.total)+'%'}
+ $('hWave').textContent='妖 '+G.killed+'/'+G.total;$('hProg').style.width=Math.min(100,100*(G.killed+G.leak)/G.total)+'%'}
 function curStars(){return G.leak===0?3:G.leak<=2?2:1}
 function starMsg(){const k=G.leak;return k===0?'零漏怪 ★★★ · 漏 1 只降为 ★★':k<=2?`已漏 ${k} 只 · 当前 ★★ · 再漏 ${3-k} 只降为 ★`:`已漏 ${k} 只 · 当前 ★ · 守住 ❤ 即可通关`}
 function hudStars(){const P=$('hStar');if(!P||!G)return;P.classList.toggle('hide',!!G.tut);const n=curStars();if(G._hs===n)return;const was=G._hs;G._hs=n;P.classList.toggle('r2',n===2);P.classList.toggle('r1',n===1);P.querySelectorAll('i').forEach((e,i)=>{const off=i>=n;if(was==null)e.classList.remove('drop');if(off&&was!=null&&i<was&&!G.over){e.classList.remove('drop');void e.offsetWidth;e.classList.add('drop')}e.classList.toggle('off',off)});P.setAttribute('aria-label','本局星级 '+n);if(was!=null&&n<was&&!G.over&&!G.tut)toast(n===2?'漏怪 1 只 · 本局最高 ★★（再漏 2 只降为 ★）':'漏怪 3 只 · 本局最高 ★')}

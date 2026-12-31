@@ -52,7 +52,7 @@ async def run(b,name,w,h):
   await pg.screenshot(path=f'/tmp/tdbq_{name}_close.png')
   # heavy scene, all enemies damaged
   await pg.evaluate("""(()=>{const G=__TD.G;G.en.length=0;G.paused=false;G.speed=1;for(const u of G.units)u.sp=u.spMax*(.55+.06*G.units.indexOf(u));
-   const ty=Object.keys(__TD.ET).filter(k=>!__TD.ET[k].boss);let i=0;window.__SPI=setInterval(()=>{if(i++<22)__TD.spawnE(ty[i%ty.length],i);for(const e of __TD.G.en)if(e.hp>=e.maxHp)e.hp=e.maxHp*.7},180)})()""")
+   const ty=Object.keys(__TD.ET).filter(k=>!__TD.ET[k].boss&&!__TD.ET[k].kid);let i=0;window.__SPI=setInterval(()=>{if(i++<22)__TD.spawnE(ty[i%ty.length],i);for(const e of __TD.G.en)if(e.hp>=e.maxHp)e.hp=e.maxHp*.7},180)})()""")
   await pg.wait_for_timeout(5000)
   await pg.evaluate("window.__OPS=0;window.__BF=0;window.__N=0;window.__t0=performance.now();(function f(){window.__N++;if(performance.now()-window.__t0<1500)requestAnimationFrame(f)})()")
   await pg.wait_for_timeout(700);await pg.screenshot(path=f'/tmp/tdbq_{name}.png');await pg.wait_for_timeout(950)

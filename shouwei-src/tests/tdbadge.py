@@ -1,5 +1,5 @@
 # Enemy trait badges: every normal enemy with a special trait carries one small round badge at its lower left
-# (飞 flying / 疗 heals / 射 ranged / 爆 self-destruct / 甲 heavy armour / 疾 fast), plain enemies and bosses none;
+# (飞 flying / 疗 heals / 射 ranged / 爆 self-destruct / 裂 splits / 甲 heavy armour / 疾 fast), plain enemies, 镜影 shards and bosses none;
 # blocked enemies hide it (so it never covers the blocker's block counter); the badge matches the enemy's trait list; it is a pre-rendered sprite (one drawImage per badged enemy per frame,
 # device-pixel sized, >= 14 css px), drawn inside the map and on screen, follows the enemy; no Math.random in the
 # badge code; the enemy info card shows the same coloured badge chip inside the card; the pre-battle briefing shows
@@ -9,8 +9,8 @@ import asyncio,os
 from playwright.async_api import async_playwright
 SRC=os.environ.get('TD','file://'+os.path.abspath('dist/index.html'))
 SIZES=[('se',667,375),('pm',932,430),('port',390,844),('pad',1024,768)]
-EXP={'imp':None,'serpent':None,'echo':None,'fox':'疾','golem':'甲','bat':'飞','shaman':'疗','archer':'射','bomb':'爆'}
-TRW={'疾':'速度快','甲':'重甲','飞':'飞行','疗':'治疗','射':'远程','爆':'自爆'}
+EXP={'imp':None,'serpent':None,'echo':'裂','shard':None,'fox':'疾','golem':'甲','bat':'飞','shaman':'疗','archer':'射','bomb':'爆'}
+TRW={'裂':'碎裂','疾':'速度快','甲':'重甲','飞':'飞行','疗':'治疗','射':'远程','爆':'自爆'}
 HOOK="""(()=>{const P=CanvasRenderingContext2D.prototype;window.__OPS=0;window.__BD=[];window.__REC=0;
  for(const k of ['drawImage','fill','stroke','fillRect','strokeRect','fillText','strokeText','arc','clearRect']){const o=P[k];P[k]=function(){if(this.canvas.id==='cv'){window.__OPS++;
   if(k==='drawImage'&&window.__REC&&arguments[0]&&arguments[0].__bdg){const m=this.getTransform(),x=+arguments[1],y=+arguments[2],w=+arguments[3],h=+arguments[4];
